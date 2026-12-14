@@ -35,12 +35,12 @@ assert (decoded == emb).all()
 
 ## Encoding methods at a glance
 
-| Method | Use case | Reversible | Output size |
-|--------|----------|------------|-------------|
-| `eq64` | Exact storage / retrieval | Yes | 4/3 × input |
-| `shq64` | Similarity search (SimHash) | No | `planes/8` bytes |
-| `t8q64` | Sparse top-k indices | No | `k * 3` bytes |
-| `zoq64` | Range / spatial queries | No | 4/3 × input |
-| `mq64` | Multi-resolution (Matryoshka) | No (last level only) | colon-separated levels |
+| Method  | Use case                      | Reversible           | Output size            |
+| ------- | ----------------------------- | -------------------- | ---------------------- |
+| `eq64`  | Exact storage / retrieval     | Yes                  | 4/3 × input            |
+| `shq64` | Similarity search (SimHash)   | No                   | `planes/8` bytes       |
+| `t8q64` | Sparse top-k indices          | No                   | `k * 3` bytes          |
+| `zoq64` | Range / spatial queries       | No                   | 4/3 × input            |
+| `mq64`  | Multi-resolution (Matryoshka) | No (last level only) | colon-separated levels |
 
 See [Performance](performance.md) for benchmark numbers and [API Reference](api.md) for full parameter docs.

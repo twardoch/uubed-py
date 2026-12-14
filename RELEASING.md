@@ -1,6 +1,7 @@
 ---
 this_file: RELEASING.md
 ---
+
 # Releasing uubed
 
 ```bash
@@ -44,7 +45,6 @@ Hatch VCS derives package metadata and the generated version module from Git.
 Generated versions are never committed. For PyPI, set `UV_PUBLISH_TOKEN` in your
 shell or use uv's supported credential storage/trusted publishing; do not write
 tokens in repository files. `uv publish` uploads the wheel and source archive.
-
 
 ## Private files and standalone clones
 

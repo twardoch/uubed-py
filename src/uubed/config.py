@@ -18,35 +18,25 @@ class UubedConfig:
 
     # Default configuration values
     DEFAULT_CONFIG = {
-        "encoding": {
-            "default_method": "auto",
-            "eq64": {},
-            "shq64": {"planes": 64},
-            "t8q64": {"k": 8},
-            "zoq64": {}
-        },
-        "streaming": {
-            "default_batch_size": 100,
-            "progress": False,
-            "memory_limit_mb": 1024
-        },
+        "encoding": {"default_method": "auto", "eq64": {}, "shq64": {"planes": 64}, "t8q64": {"k": 8}, "zoq64": {}},
+        "streaming": {"default_batch_size": 100, "progress": False, "memory_limit_mb": 1024},
         "performance": {
             "use_gpu": "auto",  # auto, true, false
             "parallel_workers": "auto",  # auto, or integer
             "cache_enabled": True,
-            "cache_size_mb": 256
+            "cache_size_mb": 256,
         },
         "output": {
             "verbosity": "info",  # debug, info, warning, error
             "progress_style": "rich",  # rich, simple, none
-            "color": "auto"  # auto, always, never
-        }
+            "color": "auto",  # auto, always, never
+        },
     }
 
     def __init__(self, config_file: str | Path | None = None):
         """
         Initialize configuration manager.
-        
+
         Args:
             config_file: Path to configuration file. If None, searches standard locations.
         """
@@ -86,10 +76,10 @@ class UubedConfig:
     def load_config(self, config_file: str | Path) -> None:
         """
         Load configuration from file.
-        
+
         Args:
             config_file: Path to configuration file (JSON or TOML)
-            
+
         Raises:
             UubedConfigurationError: If configuration file cannot be loaded or is invalid
         """
@@ -98,21 +88,21 @@ class UubedConfig:
         if not config_path.exists():
             raise configuration_error(
                 f"Configuration file not found: {config_path}",
-                suggestion="Check the file path or create a configuration file"
+                suggestion="Check the file path or create a configuration file",
             )
 
         try:
-            if config_path.suffix.lower() in ['.toml']:
+            if config_path.suffix.lower() in [".toml"]:
                 with open(config_path) as f:
                     config_data = toml.load(f)
-            elif config_path.suffix.lower() in ['.json']:
+            elif config_path.suffix.lower() in [".json"]:
                 with open(config_path) as f:
                     config_data = json.load(f)
             else:
                 # Try to auto-detect format
                 with open(config_path) as f:
                     content = f.read().strip()
-                    if content.startswith('{'):
+                    if content.startswith("{"):
                         config_data = json.loads(content)
                     else:
                         config_data = toml.loads(content)
@@ -125,22 +115,20 @@ class UubedConfig:
             raise configuration_error(
                 f"Invalid JSON in configuration file: {e}",
                 config_file=str(config_path),
-                suggestion="Check JSON syntax and formatting"
+                suggestion="Check JSON syntax and formatting",
             ) from e
         except toml.TomlDecodeError as e:
             raise configuration_error(
                 f"Invalid TOML in configuration file: {e}",
                 config_file=str(config_path),
-                suggestion="Check TOML syntax and formatting"
+                suggestion="Check TOML syntax and formatting",
             ) from e
         except Exception as e:
-            raise configuration_error(
-                f"Failed to load configuration: {e}",
-                config_file=str(config_path)
-            ) from e
+            raise configuration_error(f"Failed to load configuration: {e}", config_file=str(config_path)) from e
 
     def _merge_config(self, config_data: dict[str, Any]) -> None:
         """Recursively merge configuration data with defaults."""
+
         def merge_dict(base: dict[str, Any], update: dict[str, Any]) -> dict[str, Any]:
             """Recursively merge dictionaries."""
             result = base.copy()
@@ -156,15 +144,15 @@ class UubedConfig:
     def get(self, key: str, default: Any = None) -> Any:
         """
         Get configuration value using dot notation.
-        
+
         Args:
             key: Configuration key in dot notation (e.g., 'encoding.default_method')
             default: Default value if key not found
-            
+
         Returns:
             Configuration value
         """
-        keys = key.split('.')
+        keys = key.split(".")
         value = self._config
 
         try:
@@ -177,12 +165,12 @@ class UubedConfig:
     def set(self, key: str, value: Any) -> None:
         """
         Set configuration value using dot notation.
-        
+
         Args:
             key: Configuration key in dot notation
             value: Value to set
         """
-        keys = key.split('.')
+        keys = key.split(".")
         config = self._config
 
         # Navigate to parent of target key
@@ -197,15 +185,14 @@ class UubedConfig:
     def save_config(self, config_file: str | Path | None = None) -> None:
         """
         Save current configuration to file.
-        
+
         Args:
             config_file: Path to save configuration. If None, uses loaded config file.
         """
         if config_file is None:
             if self._config_file is None:
                 raise configuration_error(
-                    "No configuration file specified and none was loaded",
-                    suggestion="Provide a config_file parameter"
+                    "No configuration file specified and none was loaded", suggestion="Provide a config_file parameter"
                 )
             config_file = self._config_file
 
@@ -215,18 +202,15 @@ class UubedConfig:
             # Create directory if needed
             config_path.parent.mkdir(parents=True, exist_ok=True)
 
-            if config_path.suffix.lower() in ['.toml']:
-                with open(config_path, 'w') as f:
+            if config_path.suffix.lower() in [".toml"]:
+                with open(config_path, "w") as f:
                     toml.dump(self._config, f)
             else:  # Default to JSON
-                with open(config_path, 'w') as f:
+                with open(config_path, "w") as f:
                     json.dump(self._config, f, indent=2)
 
         except Exception as e:
-            raise configuration_error(
-                f"Failed to save configuration: {e}",
-                config_file=str(config_path)
-            ) from e
+            raise configuration_error(f"Failed to save configuration: {e}", config_file=str(config_path)) from e
 
     def get_encoding_params(self, method: str) -> dict[str, Any]:
         """Get parameters for specific encoding method."""
@@ -284,7 +268,7 @@ def set_setting(key: str, value: Any) -> None:
 def create_default_config(config_file: str | Path, format: str = "toml") -> None:
     """
     Create a default configuration file.
-    
+
     Args:
         config_file: Path for the configuration file
         format: Configuration format ("toml" or "json")

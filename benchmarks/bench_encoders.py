@@ -47,22 +47,26 @@ def main():
         methods = []
 
         # Always benchmark pure Python
-        methods.extend([
-            ("q64", "Pure Python", lambda: q64.q64_encode(data)),
-            ("eq64", "Pure Python", lambda: eq64.eq64_encode(data)),
-            ("shq64", "Pure Python", lambda: shq64.simhash_q64(data)),
-            ("t8q64", "Pure Python", lambda: t8q64.top_k_q64(data)),
-            ("zoq64", "Pure Python", lambda: zoq64.z_order_q64(data)),
-        ])
+        methods.extend(
+            [
+                ("q64", "Pure Python", lambda: q64.q64_encode(data)),
+                ("eq64", "Pure Python", lambda: eq64.eq64_encode(data)),
+                ("shq64", "Pure Python", lambda: shq64.simhash_q64(data)),
+                ("t8q64", "Pure Python", lambda: t8q64.top_k_q64(data)),
+                ("zoq64", "Pure Python", lambda: zoq64.z_order_q64(data)),
+            ]
+        )
 
         # Benchmark native if available
         if is_native_available():
-            methods.extend([
-                ("q64", "Native Rust", lambda: q64_encode_native(data_bytes)),
-                ("shq64", "Native Rust", lambda: simhash_q64_native(data_bytes)),
-                ("t8q64", "Native Rust", lambda: top_k_q64_native(data_bytes)),
-                ("zoq64", "Native Rust", lambda: z_order_q64_native(data_bytes)),
-            ])
+            methods.extend(
+                [
+                    ("q64", "Native Rust", lambda: q64_encode_native(data_bytes)),
+                    ("shq64", "Native Rust", lambda: simhash_q64_native(data_bytes)),
+                    ("t8q64", "Native Rust", lambda: top_k_q64_native(data_bytes)),
+                    ("zoq64", "Native Rust", lambda: z_order_q64_native(data_bytes)),
+                ]
+            )
 
         for method_name, impl_name, method_func in methods:
             # Use fewer iterations for larger sizes
@@ -71,7 +75,7 @@ def main():
             time_per_op = benchmark_function(method_func, iterations=iters)
             throughput = size / (time_per_op * 1e6)  # MB/s
 
-            print(f"{size:<10} {method_name:<15} {impl_name:<15} {time_per_op*1e6:<15.2f} {throughput:<15.2f}")
+            print(f"{size:<10} {method_name:<15} {impl_name:<15} {time_per_op * 1e6:<15.2f} {throughput:<15.2f}")
 
         print()
 

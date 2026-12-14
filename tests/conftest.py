@@ -12,6 +12,7 @@ import pytest
 def reset_global_config():
     """Reset the uubed global config singleton before every test to prevent cross-test contamination."""
     import uubed.config
+
     uubed.config._global_config = None
     yield
     uubed.config._global_config = None
@@ -26,10 +27,7 @@ def random_embedding():
 @pytest.fixture
 def random_embeddings():
     """Generate multiple random embeddings for testing."""
-    return [
-        np.random.randint(0, 256, 32, dtype=np.uint8)
-        for _ in range(10)
-    ]
+    return [np.random.randint(0, 256, 32, dtype=np.uint8) for _ in range(10)]
 
 
 @pytest.fixture
@@ -54,10 +52,7 @@ def temp_binary_file():
 @pytest.fixture
 def sample_embeddings_file():
     """Create a file with multiple embeddings for testing."""
-    embeddings = [
-        np.random.randint(0, 256, 64, dtype=np.uint8)
-        for _ in range(5)
-    ]
+    embeddings = [np.random.randint(0, 256, 64, dtype=np.uint8) for _ in range(5)]
 
     with tempfile.NamedTemporaryFile(delete=False) as tmp:
         for emb in embeddings:
@@ -69,15 +64,9 @@ def sample_embeddings_file():
 
 def pytest_configure(config):
     """Configure pytest with custom markers."""
-    config.addinivalue_line(
-        "markers", "slow: marks tests as slow (deselect with '-m \"not slow\"')"
-    )
-    config.addinivalue_line(
-        "markers", "gpu: marks tests that require GPU (deselect with '-m \"not gpu\"')"
-    )
-    config.addinivalue_line(
-        "markers", "integration: marks tests as integration tests"
-    )
+    config.addinivalue_line("markers", "slow: marks tests as slow (deselect with '-m \"not slow\"')")
+    config.addinivalue_line("markers", "gpu: marks tests that require GPU (deselect with '-m \"not gpu\"')")
+    config.addinivalue_line("markers", "integration: marks tests as integration tests")
 
 
 def pytest_collection_modifyitems(config, items):

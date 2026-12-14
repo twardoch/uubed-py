@@ -82,9 +82,7 @@ class TestEncodeCommand:
             output_path = tmp_out.name
 
         try:
-            result = self.runner.invoke(main, [
-                "encode", input_path, "-o", output_path, "-m", "shq64"
-            ])
+            result = self.runner.invoke(main, ["encode", input_path, "-o", output_path, "-m", "shq64"])
             assert result.exit_code == 0
 
             # Check output file was created
@@ -163,19 +161,15 @@ class TestDecodeCommand:
 
         try:
             # Encode
-            result = self.runner.invoke(main, [
-                "encode", input_path, "-o", encoded_path, "-m", "eq64"
-            ])
+            result = self.runner.invoke(main, ["encode", input_path, "-o", encoded_path, "-m", "eq64"])
             assert result.exit_code == 0
 
             # Decode
-            result = self.runner.invoke(main, [
-                "decode", encoded_path, "-o", decoded_path, "-m", "eq64"
-            ])
+            result = self.runner.invoke(main, ["decode", encoded_path, "-o", decoded_path, "-m", "eq64"])
             assert result.exit_code == 0
 
             # Check roundtrip
-            with open(decoded_path, 'rb') as f:
+            with open(decoded_path, "rb") as f:
                 decoded_data = f.read()
                 assert decoded_data == test_data
 
@@ -200,9 +194,7 @@ class TestDecodeCommand:
             encoded_string = encode_result.output.strip()
 
             # Decode from stdin
-            decode_result = self.runner.invoke(main, [
-                "decode", "-m", "eq64"
-            ], input=encoded_string)
+            decode_result = self.runner.invoke(main, ["decode", "-m", "eq64"], input=encoded_string)
             assert decode_result.exit_code == 0
 
         finally:
@@ -224,9 +216,7 @@ class TestBenchCommand:
 
     def test_bench_basic(self):
         """Test basic benchmarking."""
-        result = self.runner.invoke(main, [
-            "bench", "--size", "10", "--dims", "32", "--iterations", "2"
-        ])
+        result = self.runner.invoke(main, ["bench", "--size", "10", "--dims", "32", "--iterations", "2"])
         assert result.exit_code == 0
         assert "Benchmark Results" in result.output
         assert "Total Time" in result.output
@@ -234,17 +224,13 @@ class TestBenchCommand:
 
     def test_bench_specific_method(self):
         """Test benchmarking specific method."""
-        result = self.runner.invoke(main, [
-            "bench", "--size", "5", "--dims", "64", "--iterations", "1", "-m", "shq64"
-        ])
+        result = self.runner.invoke(main, ["bench", "--size", "5", "--dims", "64", "--iterations", "1", "-m", "shq64"])
         assert result.exit_code == 0
         assert "shq64" in result.output
 
     def test_bench_all_methods(self):
         """Test benchmarking all methods."""
-        result = self.runner.invoke(main, [
-            "bench", "--size", "5", "--dims", "32", "--iterations", "1", "-m", "all"
-        ])
+        result = self.runner.invoke(main, ["bench", "--size", "5", "--dims", "32", "--iterations", "1", "-m", "all"])
         assert result.exit_code == 0
         assert "eq64" in result.output
         assert "shq64" in result.output
@@ -266,9 +252,7 @@ class TestCLIErrorHandling:
 
     def test_decode_invalid_method(self):
         """Test decoding with invalid method."""
-        result = self.runner.invoke(main, [
-            "decode", "-m", "shq64"
-        ], input="SomeEncodedString")
+        result = self.runner.invoke(main, ["decode", "-m", "shq64"], input="SomeEncodedString")
         assert result.exit_code != 0
         assert "Error:" in result.output
 
@@ -315,26 +299,22 @@ class TestCLIIntegration:
 
         try:
             # Step 1: Encode the embeddings
-            result = self.runner.invoke(main, [
-                "encode", input_path, "-o", encoded_path, "-m", "eq64"
-            ])
+            result = self.runner.invoke(main, ["encode", input_path, "-o", encoded_path, "-m", "eq64"])
             assert result.exit_code == 0
 
             # Step 2: Decode back
-            result = self.runner.invoke(main, [
-                "decode", encoded_path, "-o", decoded_path, "-m", "eq64"
-            ])
+            result = self.runner.invoke(main, ["decode", encoded_path, "-o", decoded_path, "-m", "eq64"])
             assert result.exit_code == 0
 
             # Step 3: Verify roundtrip
-            with open(decoded_path, 'rb') as f:
+            with open(decoded_path, "rb") as f:
                 decoded_data = f.read()
                 assert decoded_data == embeddings_data
 
             # Step 4: Benchmark the method
-            result = self.runner.invoke(main, [
-                "bench", "--size", "5", "--dims", "64", "--iterations", "1", "-m", "eq64"
-            ])
+            result = self.runner.invoke(
+                main, ["bench", "--size", "5", "--dims", "64", "--iterations", "1", "-m", "eq64"]
+            )
             assert result.exit_code == 0
 
         finally:

@@ -29,15 +29,15 @@ it can coexist with the correct Voyage runtime. No model is downloaded on import
 
 ## Model contracts
 
-| Alias | Native size | Supported retained dimensions | Local choices | API choices |
-| --- | ---: | --- | --- | --- |
-| `jina` | 768 | 32, 64, 128, 256, 512, 768 | FastEmbed, llama.cpp, SentenceTransformers | Jina, explicit OpenAI endpoint |
-| `gemma` | 768 | 128, 256, 512, 768 | FastEmbed, llama.cpp, SentenceTransformers | Cloudflare, explicit OpenAI endpoint |
-| `granite` | 768 | 128, 256, 384, 512, 768 | FastEmbed, llama.cpp, SentenceTransformers, MLX | HF, explicit OpenAI endpoint |
-| `nomic` | 768 | 256, 512, 768 | FastEmbed, llama.cpp, SentenceTransformers | explicit OpenAI endpoint |
-| `minilm` | 384 | 384 only | FastEmbed, SentenceTransformers, MLX, ONNX | — |
-| `voyage-lite` | 2048 requested | 256, 512, 1024, 2048 | — | Voyage |
-| `voyage-nano` | 2048 | 256, 512, 1024, 2048 | FastEmbed, SentenceTransformers | — |
+| Alias         |    Native size | Supported retained dimensions | Local choices                                   | API choices                          |
+| ------------- | -------------: | ----------------------------- | ----------------------------------------------- | ------------------------------------ |
+| `jina`        |            768 | 32, 64, 128, 256, 512, 768    | FastEmbed, llama.cpp, SentenceTransformers      | Jina, explicit OpenAI endpoint       |
+| `gemma`       |            768 | 128, 256, 512, 768            | FastEmbed, llama.cpp, SentenceTransformers      | Cloudflare, explicit OpenAI endpoint |
+| `granite`     |            768 | 128, 256, 384, 512, 768       | FastEmbed, llama.cpp, SentenceTransformers, MLX | HF, explicit OpenAI endpoint         |
+| `nomic`       |            768 | 256, 512, 768                 | FastEmbed, llama.cpp, SentenceTransformers      | explicit OpenAI endpoint             |
+| `minilm`      |            384 | 384 only                      | FastEmbed, SentenceTransformers, MLX, ONNX      | —                                    |
+| `voyage-lite` | 2048 requested | 256, 512, 1024, 2048          | —                                               | Voyage                               |
+| `voyage-nano` |           2048 | 256, 512, 1024, 2048          | FastEmbed, SentenceTransformers                 | —                                    |
 
 MiniLM is an English baseline. Other aliases refer to the exact multilingual
 models in `uubed.models`, with pinned Hugging Face weight revisions. Nomic also

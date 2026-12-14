@@ -50,6 +50,7 @@ try:
         gpu_encode_batch,
         is_gpu_available,
     )
+
     _GPU_AVAILABLE = True
 except ImportError:
     _GPU_AVAILABLE = False
@@ -60,6 +61,7 @@ try:
         MatryoshkaSearchIndex,
         create_adaptive_matryoshka_encoder,
     )
+
     _MATRYOSHKA_AVAILABLE = True
 except ImportError:
     _MATRYOSHKA_AVAILABLE = False
@@ -100,18 +102,22 @@ __all__ = [
 
 # Add GPU functions if available
 if _GPU_AVAILABLE:
-    __all__.extend([
-        "GPUStreamingEncoder",
-        "benchmark_gpu_vs_cpu",
-        "get_gpu_info",
-        "gpu_encode_batch",
-        "is_gpu_available",
-    ])
+    __all__.extend(
+        [
+            "GPUStreamingEncoder",
+            "benchmark_gpu_vs_cpu",
+            "get_gpu_info",
+            "gpu_encode_batch",
+            "is_gpu_available",
+        ]
+    )
 
 # Add Matryoshka functions if available
 if _MATRYOSHKA_AVAILABLE:
-    __all__.extend([
-        "MatryoshkaEncoder",
-        "MatryoshkaSearchIndex",
-        "create_adaptive_matryoshka_encoder",
-    ])
+    __all__.extend(
+        [
+            "MatryoshkaEncoder",
+            "MatryoshkaSearchIndex",
+            "create_adaptive_matryoshka_encoder",
+        ]
+    )

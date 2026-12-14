@@ -23,16 +23,16 @@ def encode_stream(
     embeddings: Iterable[bytes | list[int] | np.ndarray],
     method: EncodingMethod = "auto",
     batch_size: int = 1000,
-    **kwargs: Any
+    **kwargs: Any,
 ) -> Iterator[str]:
     """
     Encode a stream of embeddings lazily with comprehensive validation.
-    
+
     This generator yields encoded strings one at a time, allowing
     efficient processing of large datasets without loading everything
     into memory. It maintains constant memory usage regardless of the total
     dataset size by processing data in small batches.
-    
+
     Args:
         embeddings: An iterable (e.g., list, generator) of embedding vectors.
                     Each embedding can be bytes, a list of integers, or a NumPy array.
@@ -42,19 +42,19 @@ def encode_stream(
                     (Default: 1000, valid range: 1-100000).
         **kwargs: Method-specific parameters passed directly to the `encode` function
                   (e.g., `k` for t8q64, `planes` for shq64).
-        
+
     Yields:
         str: An encoded string for each input embedding.
-        
+
     Raises:
         UubedValidationError: If any input parameters are invalid (e.g., `embeddings` is not iterable,
                               `batch_size` is out of range, or an individual embedding is malformed).
         UubedResourceError: If memory usage would be excessive for the estimated batch size,
                             or if an unexpected system resource error occurs during streaming.
-        
+
     Example:
         >>> import numpy as np
-        >>> 
+        >>>
         >>> # Process embeddings from a generator
         >>> def embedding_generator():
         ...     for i in range(100000):
@@ -83,12 +83,12 @@ def encode_stream(
                 "Embeddings iterable cannot be None",
                 parameter="embeddings",
                 expected="iterable of embeddings",
-                received="None"
+                received="None",
             )
 
         # Initialize a list to hold the current batch of embeddings.
         batch: list[bytes | list[int] | np.ndarray] = []
-        total_processed: int = 0 # Keep track of total embeddings processed for error context.
+        total_processed: int = 0  # Keep track of total embeddings processed for error context.
 
         try:
             # Iterate through the provided embeddings iterable.
@@ -108,9 +108,9 @@ def encode_stream(
                             # Note: processed_count is incremented before encode, so it's the *next* embedding number.
                             raise UubedEncodingError(
                                 f"Failed to encode embedding #{total_processed}: {e!s}",
-                                suggestion="Check that all embeddings in the stream are valid and conform to expected formats."
+                                suggestion="Check that all embeddings in the stream are valid and conform to expected formats.",
                             ) from e
-                    batch = [] # Clear the batch after processing.
+                    batch = []  # Clear the batch after processing.
 
             # After the loop, process any remaining embeddings in the last (possibly incomplete) batch.
             for emb in batch:
@@ -121,7 +121,7 @@ def encode_stream(
                     # Catch any encoding errors for remaining embeddings and re-raise with context.
                     raise UubedEncodingError(
                         f"Failed to encode embedding #{total_processed}: {e!s}",
-                        suggestion="Check that all embeddings in the stream are valid and conform to expected formats."
+                        suggestion="Check that all embeddings in the stream are valid and conform to expected formats.",
                     ) from e
 
         except TypeError as e:
@@ -130,7 +130,7 @@ def encode_stream(
                 f"Embeddings parameter is not iterable: {e!s}",
                 parameter="embeddings",
                 expected="iterable of embeddings (list, generator, etc.)",
-                received=f"{type(embeddings).__name__}"
+                received=f"{type(embeddings).__name__}",
             ) from e
 
     except UubedValidationError:
@@ -142,7 +142,7 @@ def encode_stream(
         raise UubedResourceError(
             f"An unexpected error occurred during streaming encoding: {e!s}",
             resource_type="stream",
-            suggestion="Check input data format, available memory, and ensure the underlying encoder is functioning correctly."
+            suggestion="Check input data format, available memory, and ensure the underlying encoder is functioning correctly.",
         ) from e
 
 
@@ -151,15 +151,15 @@ def encode_file_stream(
     output_path: str | Path | None = None,
     method: EncodingMethod = "auto",
     embedding_size: int = 768,
-    **kwargs: Any
+    **kwargs: Any,
 ) -> Iterator[str]:
     """
     Encode embeddings from a binary file in a streaming fashion.
-    
+
     This function reads embeddings from a binary file in chunks, processes them,
     and optionally writes the encoded results to an output file. It is designed
     to handle large files efficiently by maintaining constant memory usage.
-    
+
     Args:
         input_path: The path to the binary file containing embeddings.
                     The file must exist and be readable.
@@ -170,28 +170,28 @@ def encode_file_stream(
                         correctly parsing the binary file. Must be a positive integer
                         (typically between 128 and 1536 bytes for common embedding models).
         **kwargs: Method-specific parameters passed to the `encode` function.
-        
+
     Yields:
         str: An encoded string for each embedding read from the input file.
-        
+
     Raises:
         UubedValidationError: If input parameters are invalid (e.g., `embedding_size` is non-positive,
                               or file paths are malformed/inaccessible).
         UubedResourceError: If file access fails (e.g., file not found, permissions issue),
                             if the file size is not a multiple of `embedding_size`,
                             or if an incomplete embedding is read.
-        
+
     Example:
         >>> # Encode embeddings from binary file
-        >>> for encoded in encode_file_stream("embeddings.bin", 
-        ...                                   method="shq64", 
+        >>> for encoded in encode_file_stream("embeddings.bin",
+        ...                                   method="shq64",
         ...                                   embedding_size=768):
         ...     print(f"Encoded: {encoded[:50]}...")
         ...
         >>> # Encode and save to output file
-        >>> results = list(encode_file_stream("input.bin", 
+        >>> results = list(encode_file_stream("input.bin",
         ...                                   "output.txt",
-        ...                                   method="t8q64", 
+        ...                                   method="t8q64",
         ...                                   embedding_size=256,
         ...                                   k=16))
         >>> print(f"Processed {len(results)} embeddings")
@@ -206,7 +206,7 @@ def encode_file_stream(
                 "embedding_size must be an integer",
                 parameter="embedding_size",
                 expected="positive integer (bytes per embedding)",
-                received=f"{type(embedding_size).__name__}"
+                received=f"{type(embedding_size).__name__}",
             )
 
         if embedding_size <= 0:
@@ -214,15 +214,15 @@ def encode_file_stream(
                 "embedding_size must be positive",
                 parameter="embedding_size",
                 expected="positive integer (typically 128-1536)",
-                received=f"{embedding_size}"
+                received=f"{embedding_size}",
             )
 
-        if embedding_size > 100000: # Arbitrary upper limit to prevent extreme values.
+        if embedding_size > 100000:  # Arbitrary upper limit to prevent extreme values.
             raise validation_error(
                 "embedding_size too large",
                 parameter="embedding_size",
                 expected="<= 100000 for reasonable processing",
-                received=f"{embedding_size}"
+                received=f"{embedding_size}",
             )
 
         # Validate input and output file paths.
@@ -240,7 +240,7 @@ def encode_file_stream(
                 resource_type="file",
                 available=f"{file_size} bytes",
                 required=f"multiple of {embedding_size} bytes",
-                suggestion=f"File has {remaining_bytes} extra bytes. Check if embedding_size is correct or if the file is corrupted."
+                suggestion=f"File has {remaining_bytes} extra bytes. Check if embedding_size is correct or if the file is corrupted.",
             )
 
         num_embeddings: int = file_size // embedding_size
@@ -249,7 +249,7 @@ def encode_file_stream(
                 f"File too small to contain any embeddings (file size: {file_size} bytes, expected embedding size: {embedding_size} bytes).",
                 resource_type="file",
                 available=f"{file_size} bytes",
-                required=f">= {embedding_size} bytes"
+                required=f">= {embedding_size} bytes",
             )
 
         # Estimate and validate memory usage per embedding to prevent excessive memory allocation.
@@ -278,7 +278,7 @@ def encode_file_stream(
                                 resource_type="file",
                                 available=f"{len(embedding_bytes_read)} bytes",
                                 required=f"{embedding_size} bytes",
-                                suggestion="File may be truncated or embedding_size may be incorrect. Ensure the binary file is correctly formed."
+                                suggestion="File may be truncated or embedding_size may be incorrect. Ensure the binary file is correctly formed.",
                             )
 
                         try:
@@ -287,12 +287,12 @@ def encode_file_stream(
                             # Write the encoded string to the output file, followed by a newline.
                             out.write(encoded + "\n")
                             processed_count += 1
-                            yield encoded # Yield the encoded string for external consumption.
+                            yield encoded  # Yield the encoded string for external consumption.
                         except Exception as e:
                             # Catch and re-raise any encoding errors with context.
                             raise UubedEncodingError(
                                 f"Failed to encode embedding #{processed_count} from file: {e!s}",
-                                suggestion="Check embedding data format within the file and the provided encoding parameters."
+                                suggestion="Check embedding data format within the file and the provided encoding parameters.",
                             ) from e
             else:
                 # If no output path, just yield the encoded strings without writing to a file.
@@ -307,7 +307,7 @@ def encode_file_stream(
                             resource_type="file",
                             available=f"{len(embedding_bytes_read)} bytes",
                             required=f"{embedding_size} bytes",
-                            suggestion="File may be truncated or embedding_size may be incorrect. Ensure the binary file is correctly formed."
+                            suggestion="File may be truncated or embedding_size may be incorrect. Ensure the binary file is correctly formed.",
                         )
 
                     try:
@@ -317,7 +317,7 @@ def encode_file_stream(
                         # Catch and re-raise any encoding errors with context.
                         raise UubedValidationError(
                             f"Failed to encode embedding #{processed_count} from file: {e!s}",
-                            suggestion="Check embedding data format within the file and the provided encoding parameters."
+                            suggestion="Check embedding data format within the file and the provided encoding parameters.",
                         ) from e
 
     except UubedValidationError:
@@ -332,7 +332,7 @@ def encode_file_stream(
         raise UubedResourceError(
             f"An unexpected error occurred during file streaming: {e!s}",
             resource_type="file",
-            suggestion="Check file permissions, file format, and ensure the underlying encoder is functioning correctly."
+            suggestion="Check file permissions, file format, and ensure the underlying encoder is functioning correctly.",
         ) from e
 
 
@@ -342,19 +342,19 @@ def decode_stream(
 ) -> Iterator[bytes]:
     """
     Decode a stream of encoded strings back to their original byte representations.
-    
+
     This generator processes encoded strings one by one, yielding the decoded bytes.
     It relies on the `decode` function for the actual decoding logic and error handling.
-    
+
     Args:
         encoded_strings: An iterable of encoded strings (e.g., from a file or another generator).
         method: The encoding method that was used for encoding. If `None`, the method
                 will be auto-detected by the `decode` function (currently only "eq64"
                 can be reliably auto-detected).
-        
+
     Yields:
         bytes: The decoded byte representation for each input string.
-        
+
     Note:
         Only "eq64" and "mq64" encoding methods support full lossless decoding.
         Other methods ("shq64", "t8q64", "zoq64") are lossy compressions and cannot
@@ -373,15 +373,15 @@ def batch_encode(
     embeddings: list[bytes | list[int] | np.ndarray],
     method: EncodingMethod = "auto",
     n_workers: int | None = None,
-    **kwargs: Any
+    **kwargs: Any,
 ) -> list[str]:
     """
     Encode a list of embedding vectors in a batch with comprehensive validation and error handling.
-    
+
     This function processes a list of embeddings and returns a list of their encoded string
     representations. It includes checks for input validity, memory usage, and provides
     detailed error messages for failed encodings.
-    
+
     Args:
         embeddings: A list of embedding vectors to encode. Each embedding can be bytes,
                     a list of integers, or a NumPy array. The list must not be empty.
@@ -391,20 +391,20 @@ def batch_encode(
                    GIL-related issues with native extensions. Parallel processing will
                    be enabled when the native extension supports releasing the GIL.
         **kwargs: Method-specific parameters passed to the `encode` function.
-        
+
     Returns:
         List[str]: A list of encoded strings, where each string corresponds to an input embedding.
-        
+
     Raises:
         UubedValidationError: If input parameters are invalid (e.g., `embeddings` is not a list,
                               is empty, or contains malformed embeddings).
         UubedResourceError: If estimated memory usage for the batch would be excessive,
                             or if an unexpected system resource error occurs.
-        
+
     Note:
         Current implementation processes embeddings sequentially. Future versions may
         leverage parallel processing when native extensions provide GIL-release capabilities.
-        
+
     Example:
         >>> import numpy as np
         >>> embeddings = [np.random.randint(0, 256, 128, dtype=np.uint8) for _ in range(100)]
@@ -421,7 +421,7 @@ def batch_encode(
                 "embeddings must be a list",
                 parameter="embeddings",
                 expected="list of embeddings",
-                received=f"{type(embeddings).__name__}"
+                received=f"{type(embeddings).__name__}",
             )
 
         if len(embeddings) == 0:
@@ -429,7 +429,7 @@ def batch_encode(
                 "embeddings list cannot be empty",
                 parameter="embeddings",
                 expected="non-empty list of embeddings",
-                received="empty list"
+                received="empty list",
             )
 
         # Validate the 'n_workers' parameter, though it's currently unused.
@@ -439,14 +439,14 @@ def batch_encode(
                     "n_workers must be an integer",
                     parameter="n_workers",
                     expected="positive integer or None",
-                    received=f"{type(n_workers).__name__}"
+                    received=f"{type(n_workers).__name__}",
                 )
             if n_workers <= 0:
                 raise validation_error(
                     "n_workers must be positive",
                     parameter="n_workers",
                     expected="positive integer",
-                    received=f"{n_workers}"
+                    received=f"{n_workers}",
                 )
 
         # Estimate and validate memory usage for the entire batch.
@@ -476,7 +476,7 @@ def batch_encode(
                 # Catch any encoding errors and re-raise with context about the failed embedding.
                 raise UubedEncodingError(
                     f"Failed to encode embedding #{i} of {len(embeddings)}: {e!s}",
-                    suggestion="Check that all embeddings in the batch are valid and uniform in format."
+                    suggestion="Check that all embeddings in the batch are valid and uniform in format.",
                 ) from e
 
         return results
@@ -492,22 +492,22 @@ def batch_encode(
         # and wrap them in a UubedResourceError for consistent error handling.
         raise UubedResourceError(
             f"An unexpected error occurred during batch encoding: {e!s}",
-            resource_type="memory", # Assuming memory is the most common resource issue for batches.
-            suggestion="Check input data format, available memory, and ensure the underlying encoder is functioning correctly."
+            resource_type="memory",  # Assuming memory is the most common resource issue for batches.
+            suggestion="Check input data format, available memory, and ensure the underlying encoder is functioning correctly.",
         ) from e
 
 
 class StreamingEncoder:
     """
     Context manager for streaming encoding operations.
-    
+
     This class provides a convenient and resource-safe way to encode multiple
     embeddings, optionally writing the results to a file. It ensures proper
     resource management (e.g., file closing) even if errors occur.
-    
+
     Example:
         >>> import numpy as np
-        >>> 
+        >>>
         >>> # Encode to file with automatic resource cleanup
         >>> with StreamingEncoder("output.txt", method="shq64", planes=128) as encoder:
         ...     for i in range(1000):
@@ -523,12 +523,7 @@ class StreamingEncoder:
         ...     print(f"Result: {result[:50]}...")
     """
 
-    def __init__(
-        self,
-        output_path: str | Path | None = None,
-        method: EncodingMethod = "auto",
-        **kwargs: Any
-    ):
+    def __init__(self, output_path: str | Path | None = None, method: EncodingMethod = "auto", **kwargs: Any):
         """
         Initializes the StreamingEncoder instance.
 
@@ -560,7 +555,7 @@ class StreamingEncoder:
                 self.output_path: Path | None = validate_file_path(
                     output_path,
                     check_exists=False,  # We don't expect the file to exist yet
-                    check_writable=True  # But we must be able to write to its directory
+                    check_writable=True,  # But we must be able to write to its directory
                 )
             else:
                 self.output_path = None
@@ -581,7 +576,7 @@ class StreamingEncoder:
             # and wrap them in a UubedValidationError for consistent error handling.
             raise UubedValidationError(
                 f"Failed to initialize StreamingEncoder: {e!s}",
-                suggestion="Check output path permissions, encoding parameters, and ensure valid inputs."
+                suggestion="Check output path permissions, encoding parameters, and ensure valid inputs.",
             ) from e
 
     def __enter__(self) -> "StreamingEncoder":
@@ -613,7 +608,7 @@ class StreamingEncoder:
             raise resource_error(
                 f"Cannot open output file '{self.output_path}': {e!s}",
                 resource_type="file",
-                suggestion="Check file permissions, ensure the path is valid, and verify disk space."
+                suggestion="Check file permissions, ensure the path is valid, and verify disk space.",
             ) from e
 
     def __exit__(self, exc_type: type | None, exc_val: Exception | None, exc_tb: Any | None) -> None:
@@ -673,7 +668,7 @@ class StreamingEncoder:
         if not self._is_open:
             raise UubedValidationError(
                 "StreamingEncoder is not open. It must be used within a 'with' statement.",
-                suggestion="Use 'with StreamingEncoder(...) as encoder:' to properly initialize and use the encoder."
+                suggestion="Use 'with StreamingEncoder(...) as encoder:' to properly initialize and use the encoder.",
             )
 
         try:
@@ -693,7 +688,7 @@ class StreamingEncoder:
                     raise resource_error(
                         f"Failed to write encoded data to output file: {e!s}",
                         resource_type="file",
-                        suggestion="Check disk space, file permissions, and ensure the output path is valid."
+                        suggestion="Check disk space, file permissions, and ensure the output path is valid.",
                     ) from e
 
             # Increment the counter for successfully encoded embeddings.
@@ -716,7 +711,7 @@ class StreamingEncoder:
             raise UubedEncodingError(
                 f"An unexpected error occurred while encoding embedding #{self.encoded_count}: {e!s}",
                 method=self.method,
-                suggestion="Check the format of the embedding and the encoding parameters. Report this issue if it persists."
+                suggestion="Check the format of the embedding and the encoding parameters. Report this issue if it persists.",
             ) from e
 
     @property
@@ -765,5 +760,5 @@ class StreamingEncoder:
             "encoded_count": self.encoded_count,
             "method": self.method,
             "output_path": str(self.output_path) if self.output_path else None,
-            "is_open": self.is_open
+            "is_open": self.is_open,
         }

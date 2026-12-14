@@ -5,7 +5,9 @@ This directory contains Jupyter notebooks demonstrating uubed library features a
 ## Notebooks
 
 ### 1. [Basic Usage](01_basic_usage.ipynb)
+
 Covers the fundamentals:
+
 - Encoding and decoding embeddings
 - Encoding methods: eq64, shq64, t8q64, zoq64
 - Input type handling
@@ -13,7 +15,9 @@ Covers the fundamentals:
 - Error handling
 
 ### 2. [Streaming API](02_streaming_api.ipynb)
+
 Process large datasets efficiently:
+
 - Stream from generators
 - File-based streaming
 - StreamingEncoder context manager
@@ -22,7 +26,9 @@ Process large datasets efficiently:
 - Progress monitoring
 
 ### 3. [LangChain Integration](03_langchain_integration.ipynb)
+
 Build RAG applications with uubed:
+
 - Document encoding with metadata
 - Embedding model wrappers
 - Processing pipelines
@@ -33,21 +39,25 @@ Build RAG applications with uubed:
 ## Getting Started
 
 1. Install uubed:
+
 ```bash
 pip install uubed
 ```
 
 2. Install Jupyter:
+
 ```bash
 pip install jupyter
 ```
 
 3. For LangChain notebook, install extras:
+
 ```bash
 pip install langchain openai chromadb
 ```
 
 4. Launch Jupyter and open a notebook:
+
 ```bash
 jupyter notebook
 ```
@@ -62,9 +72,9 @@ jupyter notebook
 ## Performance Tips
 
 1. Use streaming API for datasets larger than memory
-2. Batch processing boosts throughput
-3. Match encoding method to your use case
-4. Weigh compression ratio against accuracy
+1. Batch processing boosts throughput
+1. Match encoding method to your use case
+1. Weigh compression ratio against accuracy
 
 ## Next Steps
 

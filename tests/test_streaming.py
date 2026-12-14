@@ -17,10 +17,7 @@ class TestEncodeStream:
 
     def test_encode_stream_basic(self):
         """Test basic streaming encoding."""
-        embeddings = [
-            np.random.randint(0, 256, 32, dtype=np.uint8)
-            for _ in range(10)
-        ]
+        embeddings = [np.random.randint(0, 256, 32, dtype=np.uint8) for _ in range(10)]
 
         encoded_list = list(encode_stream(embeddings, method="shq64"))
         assert len(encoded_list) == 10
@@ -28,6 +25,7 @@ class TestEncodeStream:
 
     def test_encode_stream_generator(self):
         """Test streaming from generator."""
+
         def embedding_generator():
             for i in range(5):
                 yield np.random.randint(0, 256, 16, dtype=np.uint8)
@@ -37,10 +35,7 @@ class TestEncodeStream:
 
     def test_encode_stream_batch_size(self):
         """Test streaming with different batch sizes."""
-        embeddings = [
-            np.random.randint(0, 256, 32, dtype=np.uint8).tobytes()
-            for _ in range(20)
-        ]
+        embeddings = [np.random.randint(0, 256, 32, dtype=np.uint8).tobytes() for _ in range(20)]
 
         # Test with small batch size
         encoded_small = list(encode_stream(embeddings, method="eq64", batch_size=3))
@@ -58,10 +53,7 @@ class TestEncodeStream:
 
     def test_encode_stream_different_methods(self):
         """Test streaming with different encoding methods."""
-        embeddings = [
-            np.random.randint(0, 256, 64, dtype=np.uint8)
-            for _ in range(5)
-        ]
+        embeddings = [np.random.randint(0, 256, 64, dtype=np.uint8) for _ in range(5)]
 
         methods = ["eq64", "shq64", "t8q64", "zoq64"]
         for method in methods:
@@ -88,11 +80,7 @@ class TestEncodeFileStream:
 
         try:
             # Stream encode from file
-            encoded_list = list(encode_file_stream(
-                tmp_path,
-                method="eq64",
-                embedding_size=32
-            ))
+            encoded_list = list(encode_file_stream(tmp_path, method="eq64", embedding_size=32))
 
             assert len(encoded_list) == 10
             assert all(isinstance(enc, str) for enc in encoded_list)
@@ -115,12 +103,7 @@ class TestEncodeFileStream:
 
         try:
             # Stream with output file
-            encoded_list = list(encode_file_stream(
-                input_path,
-                output_path,
-                method="shq64",
-                embedding_size=64
-            ))
+            encoded_list = list(encode_file_stream(input_path, output_path, method="shq64", embedding_size=64))
 
             assert len(encoded_list) == 5
 
@@ -149,6 +132,7 @@ class TestEncodeFileStream:
 
         try:
             from uubed.exceptions import UubedResourceError
+
             with pytest.raises(UubedResourceError, match="not divisible by embedding_size"):
                 list(encode_file_stream(tmp_path, embedding_size=32))
         finally:
@@ -161,10 +145,7 @@ class TestDecodeStream:
     def test_decode_stream_basic(self):
         """Test basic decode streaming."""
         # Create encoded strings
-        embeddings = [
-            np.random.randint(0, 256, 32, dtype=np.uint8)
-            for _ in range(5)
-        ]
+        embeddings = [np.random.randint(0, 256, 32, dtype=np.uint8) for _ in range(5)]
         encoded_strings = [encode(emb, method="eq64") for emb in embeddings]
 
         # Decode stream
@@ -179,10 +160,7 @@ class TestDecodeStream:
 
     def test_decode_stream_with_newlines(self):
         """Test decode streaming with newline-terminated strings."""
-        embeddings = [
-            np.random.randint(0, 256, 16, dtype=np.uint8)
-            for _ in range(3)
-        ]
+        embeddings = [np.random.randint(0, 256, 16, dtype=np.uint8) for _ in range(3)]
         encoded_strings = [encode(emb, method="eq64") + "\n" for emb in embeddings]
 
         decoded_list = list(decode_stream(encoded_strings, method="eq64"))
@@ -194,10 +172,7 @@ class TestBatchEncode:
 
     def test_batch_encode_basic(self):
         """Test basic batch encoding."""
-        embeddings = [
-            np.random.randint(0, 256, 32, dtype=np.uint8).tobytes()
-            for _ in range(20)
-        ]
+        embeddings = [np.random.randint(0, 256, 32, dtype=np.uint8).tobytes() for _ in range(20)]
 
         # Batch encode
         batch_results = batch_encode(embeddings, method="eq64")
@@ -210,10 +185,7 @@ class TestBatchEncode:
 
     def test_batch_encode_different_methods(self):
         """Test batch encoding with different methods."""
-        embeddings = [
-            np.random.randint(0, 256, 64, dtype=np.uint8)
-            for _ in range(10)
-        ]
+        embeddings = [np.random.randint(0, 256, 64, dtype=np.uint8) for _ in range(10)]
 
         methods = ["eq64", "shq64", "t8q64", "zoq64"]
         for method in methods:
@@ -229,6 +201,7 @@ class TestBatchEncode:
         """Test batch encoding with empty input."""
         # Empty lists should raise validation error
         from uubed.exceptions import UubedValidationError
+
         with pytest.raises(UubedValidationError, match="cannot be empty"):
             batch_encode([], method="eq64")
 
@@ -238,10 +211,7 @@ class TestStreamingEncoder:
 
     def test_streaming_encoder_basic(self):
         """Test basic StreamingEncoder usage."""
-        embeddings = [
-            np.random.randint(0, 256, 32, dtype=np.uint8)
-            for _ in range(5)
-        ]
+        embeddings = [np.random.randint(0, 256, 32, dtype=np.uint8) for _ in range(5)]
 
         with StreamingEncoder(method="shq64") as encoder:
             encoded_list = []
@@ -256,12 +226,9 @@ class TestStreamingEncoder:
 
     def test_streaming_encoder_with_file(self):
         """Test StreamingEncoder with file output."""
-        embeddings = [
-            np.random.randint(0, 256, 16, dtype=np.uint8)
-            for _ in range(3)
-        ]
+        embeddings = [np.random.randint(0, 256, 16, dtype=np.uint8) for _ in range(3)]
 
-        with tempfile.NamedTemporaryFile(mode='w', delete=False) as tmp:
+        with tempfile.NamedTemporaryFile(mode="w", delete=False) as tmp:
             output_path = tmp.name
 
         try:
@@ -295,6 +262,7 @@ class TestStreamingPerformance:
 
     def test_memory_efficiency(self):
         """Test that streaming doesn't accumulate memory."""
+
         # This is a basic test - in practice, memory profiling tools would be better
         def large_embedding_generator():
             for i in range(100):
@@ -310,10 +278,7 @@ class TestStreamingPerformance:
 
     def test_streaming_vs_batch_consistency(self):
         """Test that streaming and batch produce same results."""
-        embeddings = [
-            np.random.randint(0, 256, 32, dtype=np.uint8)
-            for _ in range(10)
-        ]
+        embeddings = [np.random.randint(0, 256, 32, dtype=np.uint8) for _ in range(10)]
 
         # Streaming results
         streaming_results = list(encode_stream(embeddings, method="eq64"))

@@ -53,9 +53,7 @@ for idx, alphabet in enumerate(ALPHABETS):
         REV_LOOKUP[char] = (idx, char_idx)
 
 
-def q64_encode(
-    data: bytes | list[int]
-) -> str:
+def q64_encode(data: bytes | list[int]) -> str:
     """
     Encodes a byte sequence or a list of integers into a position-safe q64 string.
 
@@ -104,7 +102,7 @@ def q64_encode(
         # Step 3: Split each byte into two 4-bit nibbles (high and low).
         # A byte (8 bits) can be thought of as two hexadecimal digits, each 4 bits.
         hi_nibble: int = (byte >> 4) & 0xF  # Extract the most significant 4 bits (0-15).
-        lo_nibble: int = byte & 0xF        # Extract the least significant 4 bits (0-15).
+        lo_nibble: int = byte & 0xF  # Extract the least significant 4 bits (0-15).
 
         # Step 4: Encode each nibble using the position-dependent alphabet.
         # Each nibble will be converted into one character in the output string.
@@ -120,9 +118,7 @@ def q64_encode(
     return "".join(result)
 
 
-def q64_decode(
-    encoded: str
-) -> bytes:
+def q64_decode(encoded: str) -> bytes:
     """
     Decodes a q64 encoded string back into its original byte sequence.
 

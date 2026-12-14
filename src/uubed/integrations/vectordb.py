@@ -114,7 +114,9 @@ class VectorDBConnector(ABC):
         pass
 
     @abstractmethod
-    def insert_vectors(self, vectors: list[list[float] | np.ndarray], metadata: list[dict[str, Any]] | None = None, **kwargs: Any) -> None:
+    def insert_vectors(
+        self, vectors: list[list[float] | np.ndarray], metadata: list[dict[str, Any]] | None = None, **kwargs: Any
+    ) -> None:
         """Abstract method: Inserts vectors into the database.
 
         Subclasses must implement this method to handle the batch insertion of
@@ -285,7 +287,7 @@ class PineconeConnector(VectorDBConnector):
         """
         super().__init__(encoding_method, **encoding_kwargs)
         self.client: Any | None = None  # Pinecone client instance, initialized upon connection.
-        self.index: Any | None = None   # Pinecone index object, initialized upon collection creation.
+        self.index: Any | None = None  # Pinecone index object, initialized upon collection creation.
 
     def connect(self, api_key: str, environment: str, **kwargs: Any) -> bool:
         """
@@ -347,12 +349,7 @@ class PineconeConnector(VectorDBConnector):
 
         # Check if the index already exists to avoid recreation errors and unnecessary operations.
         if name not in self.client.list_indexes():
-            self.client.create_index(
-                name=name,
-                dimension=dimension,
-                metric=metric,
-                **kwargs
-            )
+            self.client.create_index(name=name, dimension=dimension, metric=metric, **kwargs)
 
         # Connect to the specific index. This returns an Index object that can be used for data operations.
         self.index = self.client.Index(name)
@@ -363,7 +360,7 @@ class PineconeConnector(VectorDBConnector):
         vectors: list[list[float] | np.ndarray],
         metadata: list[dict[str, Any]] | None = None,
         batch_size: int = 100,
-        ids: list[str] | None = None
+        ids: list[str] | None = None,
     ) -> None:
         """
         Inserts vectors into the Pinecone index, with uubed encoding stored in metadata.
@@ -384,7 +381,7 @@ class PineconeConnector(VectorDBConnector):
             ids (Optional[List[str]]): An optional list of unique string IDs for each vector.
                                        If `None`, sequential IDs (e.g., "vec_0", "vec_1") will be generated.
                                        If provided, its length must match the `vectors` list.
-        
+
         Raises:
             RuntimeError: If no Pinecone index is selected (i.e., `create_collection()`
                           has not been called successfully).
@@ -408,16 +405,16 @@ class PineconeConnector(VectorDBConnector):
         # Process vectors in batches for efficient upsert operations.
         # Pinecone's upsert method is optimized for batching.
         for i in range(0, len(vectors), batch_size):
-            batch_vectors = vectors[i:i + batch_size]
-            batch_metadata = metadata[i:i + batch_size]
-            batch_ids = ids[i:i + batch_size] if ids else None
+            batch_vectors = vectors[i : i + batch_size]
+            batch_metadata = metadata[i : i + batch_size]
+            batch_ids = ids[i : i + batch_size] if ids else None
 
             # Prepare data in the format expected by Pinecone's upsert method:
             # List of (id, vector_values, metadata_dict) tuples.
             upsert_data: list[tuple[str, list[float], dict[str, Any]]] = []
             for j, (vector, meta) in enumerate(zip(batch_vectors, batch_metadata, strict=False)):
                 # Generate a unique ID if not explicitly provided for the current batch item.
-                vector_id: str = batch_ids[j] if batch_ids else f"vec_{i+j}"
+                vector_id: str = batch_ids[j] if batch_ids else f"vec_{i + j}"
 
                 # Encode the numerical vector into a uubed string using the configured method.
                 encoded_uubed: str = self.encode_vector(vector)
@@ -473,8 +470,8 @@ class PineconeConnector(VectorDBConnector):
         results = self.index.query(
             vector=query_vector_list,
             top_k=top_k,
-            include_metadata=True, # Always include metadata to retrieve uubed_encoded string.
-            **kwargs
+            include_metadata=True,  # Always include metadata to retrieve uubed_encoded string.
+            **kwargs,
         )
 
         # Format the results into a list of dictionaries for consistent output.
@@ -483,7 +480,7 @@ class PineconeConnector(VectorDBConnector):
                 "id": match["id"],
                 "score": match["score"],
                 "metadata": match.get("metadata", {}),
-                "uubed_encoded": match.get("metadata", {}).get("uubed_encoded")
+                "uubed_encoded": match.get("metadata", {}).get("uubed_encoded"),
             }
             for match in results["matches"]
         ]
@@ -502,12 +499,12 @@ class WeaviateConnector(VectorDBConnector):
         >>> connector = WeaviateConnector(encoding_method="t8q64", k=16)
         >>> connector.connect(url="http://localhost:8080")
         >>> connector.create_collection("Documents", properties=["content", "title"])
-        >>> 
+        >>>
         >>> # Insert data objects with vectors and properties
         >>> vectors_to_insert = [np.random.randn(768) for _ in range(10)]
         >>> properties_to_insert = [{'content': f'doc {i}', 'title': f'Title {i}'} for i in range(10)]
         >>> connector.insert_vectors(vectors_to_insert, properties_to_insert)
-        >>> 
+        >>>
         >>> # Search for similar vectors
         >>> query = np.random.randn(768)
         >>> results = connector.search(query, top_k=3)
@@ -524,8 +521,8 @@ class WeaviateConnector(VectorDBConnector):
             **encoding_kwargs (Any): Additional keyword arguments for the uubed encoder.
         """
         super().__init__(encoding_method, **encoding_kwargs)
-        self.client: Any | None = None # Weaviate client instance.
-        self.class_name: str | None = None # Currently selected class name.
+        self.client: Any | None = None  # Weaviate client instance.
+        self.class_name: str | None = None  # Currently selected class name.
 
     def connect(self, url: str = "http://localhost:8080", **kwargs: Any) -> bool:
         """
@@ -570,13 +567,12 @@ class WeaviateConnector(VectorDBConnector):
         # Define the schema for the new class, including uubed-specific properties.
         class_schema: dict[str, Any] = {
             "class": name,
-            "properties": [
-                {"name": prop, "dataType": ["text"]} for prop in properties
-            ] + [
+            "properties": [{"name": prop, "dataType": ["text"]} for prop in properties]
+            + [
                 {"name": "uubed_encoded", "dataType": ["text"]},
                 {"name": "encoding_method", "dataType": ["text"]},
             ],
-            **kwargs
+            **kwargs,
         }
 
         # Check if the class already exists before attempting to create it.
@@ -587,10 +583,7 @@ class WeaviateConnector(VectorDBConnector):
         return True
 
     def insert_vectors(
-        self,
-        vectors: list[list[float] | np.ndarray],
-        properties: list[dict[str, Any]],
-        batch_size: int = 100
+        self, vectors: list[list[float] | np.ndarray], properties: list[dict[str, Any]], batch_size: int = 100
     ) -> None:
         """
         Inserts vectors and their associated properties into the Weaviate database.
@@ -608,7 +601,9 @@ class WeaviateConnector(VectorDBConnector):
             ValueError: If the number of vectors does not match the number of properties.
         """
         if not self.client or not self.class_name:
-            raise RuntimeError("Not connected to Weaviate or no class selected. Call `connect()` and `create_collection()` first.")
+            raise RuntimeError(
+                "Not connected to Weaviate or no class selected. Call `connect()` and `create_collection()` first."
+            )
 
         if len(vectors) != len(properties):
             raise ValueError("Number of vectors must match number of properties.")
@@ -627,17 +622,10 @@ class WeaviateConnector(VectorDBConnector):
                 # Ensure vector is a list of floats for Weaviate.
                 vector_list: list[float] = vector.tolist() if isinstance(vector, np.ndarray) else vector
 
-                batch.add_data_object(
-                    data_object=props_with_encoding,
-                    class_name=self.class_name,
-                    vector=vector_list
-                )
+                batch.add_data_object(data_object=props_with_encoding, class_name=self.class_name, vector=vector_list)
 
     def search(
-        self,
-        query_vector: list[float] | np.ndarray,
-        top_k: int = 10,
-        where_filter: dict[str, Any] | None = None
+        self, query_vector: list[float] | np.ndarray, top_k: int = 10, where_filter: dict[str, Any] | None = None
     ) -> list[dict[str, Any]]:
         """
         Searches the Weaviate database for similar vectors.
@@ -656,15 +644,20 @@ class WeaviateConnector(VectorDBConnector):
             RuntimeError: If not connected to Weaviate or no class is selected.
         """
         if not self.client or not self.class_name:
-            raise RuntimeError("Not connected to Weaviate or no class selected. Call `connect()` and `create_collection()` first.")
+            raise RuntimeError(
+                "Not connected to Weaviate or no class selected. Call `connect()` and `create_collection()` first."
+            )
 
         # Ensure query vector is a list of floats for Weaviate.
         query_vector_list: list[float] = query_vector.tolist() if isinstance(query_vector, np.ndarray) else query_vector
 
         # Build the Weaviate query.
-        query = self.client.query.get(self.class_name).with_near_vector({
-            "vector": query_vector_list
-        }).with_limit(top_k).with_additional(["certainty", "distance"])
+        query = (
+            self.client.query.get(self.class_name)
+            .with_near_vector({"vector": query_vector_list})
+            .with_limit(top_k)
+            .with_additional(["certainty", "distance"])
+        )
 
         if where_filter:
             query = query.with_where(where_filter)
@@ -677,7 +670,7 @@ class WeaviateConnector(VectorDBConnector):
                 "properties": item,
                 "certainty": item.get("_additional", {}).get("certainty"),
                 "distance": item.get("_additional", {}).get("distance"),
-                "uubed_encoded": item.get("uubed_encoded")
+                "uubed_encoded": item.get("uubed_encoded"),
             }
             for item in results["data"]["Get"][self.class_name]
         ]
@@ -696,12 +689,12 @@ class QdrantConnector(VectorDBConnector):
         >>> connector = QdrantConnector(encoding_method="zoq64")
         >>> connector.connect(host="localhost", port=6333)
         >>> connector.create_collection("my_embeddings", vector_size=768)
-        >>> 
+        >>>
         >>> # Insert vectors with automatic uubed encoding in payload
         >>> vectors_to_insert = [np.random.randn(768) for _ in range(100)]
         >>> payloads_to_insert = [{'source': 'document', 'page': i} for i in range(100)]
         >>> connector.insert_vectors(vectors_to_insert, payloads_to_insert)
-        >>> 
+        >>>
         >>> # Search for similar vectors
         >>> query = np.random.randn(768)
         >>> results = connector.search(query, top_k=5)
@@ -718,8 +711,8 @@ class QdrantConnector(VectorDBConnector):
             **encoding_kwargs (Any): Additional keyword arguments for the uubed encoder.
         """
         super().__init__(encoding_method, **encoding_kwargs)
-        self.client: Any | None = None # Qdrant client instance.
-        self.collection_name: str | None = None # Currently selected collection name.
+        self.client: Any | None = None  # Qdrant client instance.
+        self.collection_name: str | None = None  # Currently selected collection name.
 
     def connect(self, host: str = "localhost", port: int = 6333, **kwargs: Any) -> bool:
         """
@@ -779,9 +772,9 @@ class QdrantConnector(VectorDBConnector):
                 collection_name=name,
                 vectors_config=VectorParams(
                     size=vector_size,
-                    distance=distance_map.get(distance, Distance.COSINE) # Default to Cosine if unknown.
+                    distance=distance_map.get(distance, Distance.COSINE),  # Default to Cosine if unknown.
                 ),
-                **kwargs
+                **kwargs,
             )
         except Exception:
             # If recreate_collection fails (e.g., due to network issues, not just existence),
@@ -797,7 +790,7 @@ class QdrantConnector(VectorDBConnector):
         vectors: list[list[float] | np.ndarray],
         payloads: list[dict[str, Any]] | None = None,
         batch_size: int = 100,
-        ids: list[int | str] | None = None
+        ids: list[int | str] | None = None,
     ) -> None:
         """
         Inserts vectors into the Qdrant collection, with uubed encoding stored in payloads.
@@ -815,7 +808,9 @@ class QdrantConnector(VectorDBConnector):
             ValueError: If the number of provided IDs or payloads does not match the number of vectors.
         """
         if not self.client or not self.collection_name:
-            raise RuntimeError("Not connected to Qdrant or no collection selected. Call `connect()` and `create_collection()` first.")
+            raise RuntimeError(
+                "Not connected to Qdrant or no collection selected. Call `connect()` and `create_collection()` first."
+            )
 
         from qdrant_client.http.models import PointStruct
 
@@ -827,9 +822,9 @@ class QdrantConnector(VectorDBConnector):
 
         # Process vectors in batches for efficient upsert operations.
         for i in range(0, len(vectors), batch_size):
-            batch_vectors = vectors[i:i + batch_size]
-            batch_payloads = payloads[i:i + batch_size]
-            batch_ids = ids[i:i + batch_size] if ids else None
+            batch_vectors = vectors[i : i + batch_size]
+            batch_payloads = payloads[i : i + batch_size]
+            batch_ids = ids[i : i + batch_size] if ids else None
 
             points: list[PointStruct] = []
             for j, (vector, payload) in enumerate(zip(batch_vectors, batch_payloads, strict=False)):
@@ -845,23 +840,16 @@ class QdrantConnector(VectorDBConnector):
                 # Ensure vector is a list of floats for Qdrant.
                 vector_list: list[float] = vector.tolist() if isinstance(vector, np.ndarray) else vector
 
-                points.append(PointStruct(
-                    id=point_id,
-                    vector=vector_list,
-                    payload=payload_with_encoding
-                ))
+                points.append(PointStruct(id=point_id, vector=vector_list, payload=payload_with_encoding))
 
-            self.client.upsert(
-                collection_name=self.collection_name,
-                points=points
-            )
+            self.client.upsert(collection_name=self.collection_name, points=points)
 
     def search(
         self,
         query_vector: list[float] | np.ndarray,
         top_k: int = 10,
         score_threshold: float | None = None,
-        **kwargs: Any
+        **kwargs: Any,
     ) -> list[dict[str, Any]]:
         """
         Searches the Qdrant collection for similar vectors.
@@ -880,7 +868,9 @@ class QdrantConnector(VectorDBConnector):
             RuntimeError: If not connected to Qdrant or no collection is selected.
         """
         if not self.client or not self.collection_name:
-            raise RuntimeError("Not connected to Qdrant or no collection selected. Call `connect()` and `create_collection()` first.")
+            raise RuntimeError(
+                "Not connected to Qdrant or no collection selected. Call `connect()` and `create_collection()` first."
+            )
 
         # Ensure query vector is a list of floats for Qdrant.
         query_vector_list: list[float] = query_vector.tolist() if isinstance(query_vector, np.ndarray) else query_vector
@@ -890,7 +880,7 @@ class QdrantConnector(VectorDBConnector):
             query_vector=query_vector_list,
             limit=top_k,
             score_threshold=score_threshold,
-            **kwargs
+            **kwargs,
         )
 
         # Extract and format the search results.
@@ -899,7 +889,7 @@ class QdrantConnector(VectorDBConnector):
                 "id": hit.id,
                 "score": hit.score,
                 "payload": hit.payload,
-                "uubed_encoded": hit.payload.get("uubed_encoded")
+                "uubed_encoded": hit.payload.get("uubed_encoded"),
             }
             for hit in results
         ]
@@ -919,14 +909,14 @@ class ChromaConnector(VectorDBConnector):
         >>> connector.connect() # For in-memory client
         >>> # connector.connect(path="./chroma_db") # For persistent client
         >>> connector.create_collection("my_documents")
-        >>> 
+        >>>
         >>> # Insert documents with vectors and metadata
         >>> docs_to_insert = ["This is doc 1", "This is doc 2"]
         >>> vectors_to_insert = [np.random.randn(768), np.random.randn(768)]
         >>> metadatas_to_insert = [{'source': 'web'}, {'source': 'pdf'}]
         >>> ids_to_insert = ["doc1", "doc2"]
         >>> connector.insert_vectors(vectors_to_insert, docs_to_insert, metadatas_to_insert, ids_to_insert)
-        >>> 
+        >>>
         >>> # Search for similar vectors
         >>> query = np.random.randn(768)
         >>> results = connector.search(query, top_k=1)
@@ -943,8 +933,8 @@ class ChromaConnector(VectorDBConnector):
             **encoding_kwargs (Any): Additional keyword arguments for the uubed encoder.
         """
         super().__init__(encoding_method, **encoding_kwargs)
-        self.client: Any | None = None # ChromaDB client instance.
-        self.collection: Any | None = None # ChromaDB collection object.
+        self.client: Any | None = None  # ChromaDB client instance.
+        self.collection: Any | None = None  # ChromaDB collection object.
 
     def connect(self, path: str | None = None, **kwargs: Any) -> bool:
         """
@@ -1004,7 +994,7 @@ class ChromaConnector(VectorDBConnector):
         vectors: list[list[float] | np.ndarray],
         documents: list[str],
         metadatas: list[dict[str, Any]] | None = None,
-        ids: list[str] | None = None
+        ids: list[str] | None = None,
     ) -> None:
         """
         Inserts vectors, documents, and metadata into the ChromaDB collection.
@@ -1051,19 +1041,14 @@ class ChromaConnector(VectorDBConnector):
             vector_list: list[float] = vector.tolist() if isinstance(vector, np.ndarray) else vector
             enhanced_vectors.append(vector_list)
 
-        self.collection.add(
-            embeddings=enhanced_vectors,
-            documents=documents,
-            metadatas=enhanced_metadatas,
-            ids=ids
-        )
+        self.collection.add(embeddings=enhanced_vectors, documents=documents, metadatas=enhanced_metadatas, ids=ids)
 
     def search(
         self,
         query_vector: list[float] | np.ndarray,
         top_k: int = 10,
         where: dict[str, Any] | None = None,
-        **kwargs: Any
+        **kwargs: Any,
     ) -> list[dict[str, Any]]:
         """
         Searches the ChromaDB collection for similar vectors.
@@ -1092,8 +1077,8 @@ class ChromaConnector(VectorDBConnector):
             query_embeddings=[query_vector_list],
             n_results=top_k,
             where=where,
-            include=["documents", "metadatas", "distances"], # Always include these for comprehensive results.
-            **kwargs
+            include=["documents", "metadatas", "distances"],  # Always include these for comprehensive results.
+            **kwargs,
         )
 
         # Extract and format the search results.
@@ -1104,13 +1089,14 @@ class ChromaConnector(VectorDBConnector):
                 "document": doc,
                 "metadata": meta,
                 "distance": dist,
-                "uubed_encoded": meta.get("uubed_encoded") # Extract the uubed_encoded string.
+                "uubed_encoded": meta.get("uubed_encoded"),  # Extract the uubed_encoded string.
             }
             for id_, doc, meta, dist in zip(
                 results["ids"][0],
                 results["documents"][0],
                 results["metadatas"][0],
-                results["distances"][0], strict=False
+                results["distances"][0],
+                strict=False,
             )
         ]
 
@@ -1141,6 +1127,8 @@ def get_connector(db_type: str, **kwargs: Any) -> VectorDBConnector:
 
     db_type_lower = db_type.lower()
     if db_type_lower not in connectors:
-        raise ValueError(f"Unknown or unsupported database type: '{db_type}'. Expected one of: {', '.join(sorted(connectors.keys()))}.")
+        raise ValueError(
+            f"Unknown or unsupported database type: '{db_type}'. Expected one of: {', '.join(sorted(connectors.keys()))}."
+        )
 
     return connectors[db_type_lower](**kwargs)

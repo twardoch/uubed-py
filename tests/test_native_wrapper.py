@@ -139,12 +139,7 @@ class TestNativeWrapperFunctionality:
             assert len(encoded) > 0
 
         # Test mq64 with different levels
-        level_configs = [
-            [16, 32, 64],
-            [32, 64],
-            [64],
-            None
-        ]
+        level_configs = [[16, 32, 64], [32, 64], [64], None]
 
         for levels in level_configs:
             encoded = mq64_encode_native(test_data, levels)
@@ -158,7 +153,7 @@ class TestNativeFallback:
     def test_fallback_import_behavior(self):
         """Test that fallback imports work when native module is not available."""
         # Mock the native module import to fail
-        with patch.dict('sys.modules', {'uubed._native': None}):
+        with patch.dict("sys.modules", {"uubed._native": None}):
             # Force re-import of native_wrapper to trigger fallback
             import importlib
 
@@ -257,20 +252,20 @@ class TestNativeModulePresence:
         # If native module is available, should use it
         if HAS_NATIVE:
             # Functions should be from native module
-            assert hasattr(q64_encode_native, '__module__')
+            assert hasattr(q64_encode_native, "__module__")
             # Note: Actual module name depends on implementation
         else:
             # Functions should be from pure Python modules
-            assert hasattr(q64_encode_native, '__module__')
-            assert 'encoders' in q64_encode_native.__module__
+            assert hasattr(q64_encode_native, "__module__")
+            assert "encoders" in q64_encode_native.__module__
 
     def test_import_error_handling(self):
         """Test graceful handling of import errors."""
         # Test that import errors are handled gracefully
-        original_import = __builtins__['__import__']
+        original_import = __builtins__["__import__"]
 
         def mock_import(name, *args, **kwargs):
-            if name == 'uubed._native':
+            if name == "uubed._native":
                 raise ImportError("Mock import error")
             return original_import(name, *args, **kwargs)
 
@@ -329,10 +324,7 @@ class TestNativeWrapperIntegration:
         """Test integration with streaming API."""
         from uubed.streaming import encode_stream
 
-        embeddings = [
-            np.random.randint(0, 256, 32, dtype=np.uint8)
-            for _ in range(5)
-        ]
+        embeddings = [np.random.randint(0, 256, 32, dtype=np.uint8) for _ in range(5)]
 
         # Test that streaming uses native wrapper
         encoded_list = list(encode_stream(embeddings, method="eq64"))

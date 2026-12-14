@@ -43,10 +43,7 @@ try:
     from langchain.vectorstores.base import VectorStore
 except ImportError:
     # Raise an ImportError if LangChain is not installed, guiding the user.
-    raise ImportError(
-        "LangChain is required for this integration. "
-        "Install it with: `pip install langchain`"
-    )
+    raise ImportError("LangChain is required for this integration. Install it with: `pip install langchain`")
 
 from ..api import EncodingMethod, decode, encode
 from ..streaming import encode_stream
@@ -101,7 +98,7 @@ class UubedEncoder:
         method: EncodingMethod = "auto",
         add_to_metadata: bool = True,
         metadata_key: str = "uubed_encoded",
-        **encoder_kwargs: Any
+        **encoder_kwargs: Any,
     ):
         """
         Initializes the UubedEncoder instance.
@@ -126,11 +123,7 @@ class UubedEncoder:
         self.metadata_key: str = metadata_key
         self.encoder_kwargs: dict[str, Any] = encoder_kwargs
 
-    def encode_documents(
-        self,
-        documents: list[Document],
-        embeddings: list[list[float]]
-    ) -> list[Document]:
+    def encode_documents(self, documents: list[Document], embeddings: list[list[float]]) -> list[Document]:
         """
         Encodes a list of numerical embedding vectors and optionally integrates them into document metadata.
 
@@ -156,8 +149,7 @@ class UubedEncoder:
         """
         if len(documents) != len(embeddings):
             raise ValueError(
-                f"Number of documents ({len(documents)}) must match "
-                f"number of embeddings ({len(embeddings)})."
+                f"Number of documents ({len(documents)}) must match number of embeddings ({len(embeddings)})."
             )
 
         encoded_docs: list[Document] = []
@@ -168,17 +160,16 @@ class UubedEncoder:
             embedding_array: np.ndarray = np.array(embedding_list, dtype=np.float32)
 
             # Encode the numerical embedding into a uubed string using the configured method and keyword arguments.
-            encoded_string: str = self.encode_embedding(embedding_list) # Use encode_embedding for consistency and error handling
+            encoded_string: str = self.encode_embedding(
+                embedding_list
+            )  # Use encode_embedding for consistency and error handling
 
             if self.add_to_metadata:
                 # Create a copy of the document's metadata to avoid modifying the original `Document` object in place.
                 new_metadata: dict[str, Any] = doc.metadata.copy()
                 new_metadata[self.metadata_key] = encoded_string
                 # Create a new `Document` object with the updated metadata.
-                new_doc: Document = Document(
-                    page_content=doc.page_content,
-                    metadata=new_metadata
-                )
+                new_doc: Document = Document(page_content=doc.page_content, metadata=new_metadata)
                 encoded_docs.append(new_doc)
             else:
                 # If not configured to add to metadata, simply append the original document to the result list.
@@ -291,7 +282,7 @@ def create_uubed_retriever(
     uubed_embeddings_wrapper: UubedEmbeddings = UubedEmbeddings(
         embeddings,
         method=method,
-        return_encoded=False  # Vector stores usually expect numerical embeddings for search
+        return_encoded=False,  # Vector stores usually expect numerical embeddings for search
     )
 
     # Assign the wrapped embeddings as the embedding function for the vector store.
@@ -303,7 +294,7 @@ def create_uubed_retriever(
     # `search_kwargs or {}` ensures that if `search_kwargs` is `None`, an empty dictionary is used.
     return vectorstore.as_retriever(
         search_type=search_type,
-        search_kwargs=search_kwargs or {}  # Ensure search_kwargs is a dict if None is passed.
+        search_kwargs=search_kwargs or {},  # Ensure search_kwargs is a dict if None is passed.
     )
 
 
@@ -352,11 +343,7 @@ class UubedDocumentProcessor:
     """
 
     def __init__(
-        self,
-        embeddings: Embeddings,
-        method: EncodingMethod = "auto",
-        batch_size: int = 100,
-        **encoder_kwargs: Any
+        self, embeddings: Embeddings, method: EncodingMethod = "auto", batch_size: int = 100, **encoder_kwargs: Any
     ):
         """
         Initializes the UubedDocumentProcessor.
@@ -402,7 +389,7 @@ class UubedDocumentProcessor:
 
         # Process documents in batches for efficiency and to manage memory usage.
         for i in range(0, len(documents), self.batch_size):
-            batch: list[Document] = documents[i:i + self.batch_size]
+            batch: list[Document] = documents[i : i + self.batch_size]
 
             # Extract page content from the batch of documents to generate embeddings.
             texts: list[str] = [doc.page_content for doc in batch]
@@ -436,7 +423,7 @@ class UubedDocumentProcessor:
 
         # Process documents in batches asynchronously.
         for i in range(0, len(documents), self.batch_size):
-            batch: list[Document] = documents[i:i + self.batch_size]
+            batch: list[Document] = documents[i : i + self.batch_size]
 
             # Extract page content for asynchronous embedding generation.
             texts: list[str] = [doc.page_content for doc in batch]
@@ -459,11 +446,11 @@ def create_uubed_retriever(
 ) -> VectorStore:
     """
     Creates a LangChain `VectorStore` configured to use uubed encoding for searches.
-    
+
     This function is particularly useful for vector stores that can perform searches
     based on string representations (e.g., by storing uubed-encoded strings directly)
     or when uubed's position-safe properties are desired for similarity matching.
-    
+
     Args:
         vectorstore (VectorStore): The base LangChain `VectorStore` instance to configure.
         embeddings (Embeddings): The LangChain `Embeddings` model to use for generating
@@ -474,20 +461,20 @@ def create_uubed_retriever(
                            Passed to `vectorstore.as_retriever()`. Defaults to "similarity".
         search_kwargs (Optional[Dict[str, Any]]): Additional keyword arguments to pass to
                                                   `vectorstore.as_retriever()`. Defaults to `None`.
-        
+
     Returns:
         VectorStore: The configured `VectorStore` instance, ready to be used as a retriever.
                      Note: This function modifies the `vectorstore` object in place by setting
                      its `embedding_function` attribute.
-        
+
     Example:
         >>> from langchain.vectorstores import Chroma
         >>> from langchain.embeddings import OpenAIEmbeddings
-        >>> 
+        >>>
         >>> # Initialize a base vector store and embedding model.
         >>> vectorstore = Chroma()
         >>> embeddings = OpenAIEmbeddings()
-        >>> 
+        >>>
         >>> # Create a retriever that uses uubed encoding for queries.
         >>> retriever = create_uubed_retriever(
         ...     vectorstore,
@@ -501,7 +488,7 @@ def create_uubed_retriever(
     uubed_embeddings_wrapper: UubedEmbeddings = UubedEmbeddings(
         embeddings,
         method=method,
-        return_encoded=False # Vector stores usually expect numerical embeddings
+        return_encoded=False,  # Vector stores usually expect numerical embeddings
     )
 
     # Assign the wrapped embeddings as the embedding function for the vector store.
@@ -511,7 +498,7 @@ def create_uubed_retriever(
     # Return the vector store configured as a retriever with specified search settings.
     return vectorstore.as_retriever(
         search_type=search_type,
-        search_kwargs=search_kwargs or {} # Ensure search_kwargs is a dict.
+        search_kwargs=search_kwargs or {},  # Ensure search_kwargs is a dict.
     )
 
 
@@ -560,11 +547,7 @@ class UubedDocumentProcessor:
     """
 
     def __init__(
-        self,
-        embeddings: Embeddings,
-        method: EncodingMethod = "auto",
-        batch_size: int = 100,
-        **encoder_kwargs: Any
+        self, embeddings: Embeddings, method: EncodingMethod = "auto", batch_size: int = 100, **encoder_kwargs: Any
     ):
         """
         Initializes the UubedDocumentProcessor.
@@ -610,7 +593,7 @@ class UubedDocumentProcessor:
 
         # Process documents in batches for efficiency and to manage memory usage.
         for i in range(0, len(documents), self.batch_size):
-            batch: list[Document] = documents[i:i + self.batch_size]
+            batch: list[Document] = documents[i : i + self.batch_size]
 
             # Extract page content from the batch of documents to generate embeddings.
             texts: list[str] = [doc.page_content for doc in batch]
@@ -644,7 +627,7 @@ class UubedDocumentProcessor:
 
         # Process documents in batches asynchronously.
         for i in range(0, len(documents), self.batch_size):
-            batch: list[Document] = documents[i:i + self.batch_size]
+            batch: list[Document] = documents[i : i + self.batch_size]
 
             # Extract page content for asynchronous embedding generation.
             texts: list[str] = [doc.page_content for doc in batch]

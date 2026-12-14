@@ -75,7 +75,7 @@ class TestHighLevelAPI:
         assert len(t8q64_result) == 16  # 8 indices = 16 chars
 
         zoq64_result = encode(embedding, method="zoq64")
-        assert len(zoq64_result) == 8   # 4 bytes = 8 chars
+        assert len(zoq64_result) == 8  # 4 bytes = 8 chars
 
     def test_decode_eq64(self):
         """Test decoding of eq64 format."""

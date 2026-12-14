@@ -37,12 +37,7 @@ def gpu_encode_batch(embeddings: list, method: str = "auto", **kwargs) -> list: 
 class GPUStreamingEncoder:
     def __init__(self, method: str = "auto", batch_size: int = 100, **kwargs) -> None: ...
 
-def benchmark_gpu_vs_cpu(
-    embeddings: list,
-    method: str = "auto",
-    iterations: int = 5,
-    **kwargs
-) -> dict: ...
+def benchmark_gpu_vs_cpu(embeddings: list, method: str = "auto", iterations: int = 5, **kwargs) -> dict: ...
 
 # Matryoshka functions (if available)
 class MatryoshkaEncoder:
@@ -52,7 +47,5 @@ class MatryoshkaSearchIndex:
     def __init__(self, encoder: MatryoshkaEncoder) -> None: ...
 
 def create_adaptive_matryoshka_encoder(
-    max_dimensions: int,
-    levels: int = 5,
-    strategy: str = "adaptive"
+    max_dimensions: int, levels: int = 5, strategy: str = "adaptive"
 ) -> MatryoshkaEncoder: ...

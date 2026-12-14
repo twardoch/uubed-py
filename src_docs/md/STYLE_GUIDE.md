@@ -6,7 +6,7 @@ title: Style Guide
 
 Guidelines for contributors to the `uubed` Python package.
 
----
+______________________________________________________________________
 
 ## Code style
 
@@ -25,7 +25,7 @@ fd -e py -x uvx ruff format --respect-gitignore --target-version py312 {}
 uvx hatch test
 ```
 
----
+______________________________________________________________________
 
 ## File headers
 
@@ -40,7 +40,7 @@ Extended description (optional).
 """
 ```
 
----
+______________________________________________________________________
 
 ## Docstrings
 
@@ -80,7 +80,7 @@ def encode(embedding: EmbeddingInput, method: str = "auto", **kwargs: Any) -> st
     """
 ```
 
----
+______________________________________________________________________
 
 ## Error handling
 
@@ -101,7 +101,7 @@ raise validation_error(
 raise ValueError("embedding is None")
 ```
 
----
+______________________________________________________________________
 
 ## Testing
 
@@ -119,24 +119,24 @@ python -m pytest tests/ -q
 uvx hatch test
 ```
 
----
+______________________________________________________________________
 
 ## Encoding format contract
 
 All encoding methods must satisfy:
 
 1. **Position-safety** — two distinct byte sequences never produce strings with a common non-trivial prefix or suffix.
-2. **Printable ASCII output** — only characters in the range `0x21`–`0x7E` (no spaces, no control characters).
-3. **Determinism** — same input always produces same output.
-4. **Stable alphabet** — alphabet assignments are frozen after the first release; changing them is a breaking change.
+1. **Printable ASCII output** — only characters in the range `0x21`–`0x7E` (no spaces, no control characters).
+1. **Determinism** — same input always produces same output.
+1. **Stable alphabet** — alphabet assignments are frozen after the first release; changing them is a breaking change.
 
----
+______________________________________________________________________
 
 ## Versioning
 
 The package uses `hatch-vcs` / `setuptools-scm` to derive the version from git tags. Do not edit `__version__` manually. Tag releases with `vX.Y.Z`.
 
----
+______________________________________________________________________
 
 ## Commit messages
 

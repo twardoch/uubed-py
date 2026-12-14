@@ -6,7 +6,7 @@ title: Integrations
 
 uubed strings are printable ASCII and safe in any field that accepts text. The sections below show the idiomatic pattern for each system.
 
----
+______________________________________________________________________
 
 ## Elasticsearch / OpenSearch
 
@@ -44,7 +44,7 @@ es.search(index="embeddings", body={
 })
 ```
 
----
+______________________________________________________________________
 
 ## pgvector (PostgreSQL)
 
@@ -85,7 +85,7 @@ ORDER BY dist
 LIMIT 10;
 ```
 
----
+______________________________________________________________________
 
 ## Apache Solr
 
@@ -115,7 +115,7 @@ solr.add([{
 results = solr.search(f'eq64:"{encode(query_emb, method="eq64")}"')
 ```
 
----
+______________________________________________________________________
 
 ## LangChain
 
@@ -132,7 +132,7 @@ docs_encoded = uubed_emb.embed_documents(["Hello, world!"])
 # docs_encoded[0] is a uubed shq64 string ready for keyword storage
 ```
 
----
+______________________________________________________________________
 
 ## Vector databases (Pinecone / Weaviate / Qdrant / ChromaDB)
 

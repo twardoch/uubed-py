@@ -31,15 +31,13 @@ retrieval and comparison at different resolutions.
 - **Memory Usage:** May consume more memory compared to optimized native implementations
   for very large embeddings or numerous levels.
 """
+
 from typing import List, Optional, Union
 
 from .q64 import q64_decode, q64_encode
 
 
-def mq64_encode(
-    data: bytes | bytearray,
-    levels: list[int] | None = None
-) -> str:
+def mq64_encode(data: bytes | bytearray, levels: list[int] | None = None) -> str:
     """
     Encodes input data into a Matryoshka QuadB64 (Mq64) string.
 
@@ -89,7 +87,7 @@ def mq64_encode(
         while lvl < length:
             levels.append(lvl)
             lvl *= 2
-        levels.append(length) # Always include the full length as the last level.
+        levels.append(length)  # Always include the full length as the last level.
 
     # Encode each specified level (prefix) of the data.
     parts: list[str] = []
@@ -103,9 +101,8 @@ def mq64_encode(
     # Join the encoded parts with a colon to form the final Mq64 string.
     return ":".join(parts)
 
-def mq64_decode(
-    encoded: str
-) -> bytes:
+
+def mq64_decode(encoded: str) -> bytes:
     """
     Decodes an Mq64 encoded string back into its original byte sequence.
 
@@ -152,7 +149,7 @@ def mq64_decode(
 
     # Split the encoded string by the colon delimiter to get individual q64 segments.
     # If the input string is empty, `segments` will be an empty list.
-    segments: list[str] = encoded.split(':') if encoded else []
+    segments: list[str] = encoded.split(":") if encoded else []
 
     # If there are any segments, decode the last one. The last segment typically
     # represents the most detailed or full encoding of the original data.
@@ -160,4 +157,4 @@ def mq64_decode(
         return q64_decode(segments[-1])  # Decode the last (full) level using the base q64 decoder.
 
     # If no segments are found (e.g., empty input string), return an empty bytes object.
-    return b''
+    return b""

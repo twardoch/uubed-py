@@ -14,7 +14,7 @@ def encode_stream(
     method: EncodingMethod = "auto",
     batch_size: int = 100,
     progress: bool = False,
-    **kwargs
+    **kwargs,
 ) -> Iterator[str]:
     """
     Stream encode embeddings with batching and optional progress tracking.
@@ -37,7 +37,7 @@ def encode_file_stream(
     method: EncodingMethod = "auto",
     batch_size: int = 100,
     progress: bool = False,
-    **kwargs
+    **kwargs,
 ) -> Iterator[str]:
     """
     Stream encode embeddings directly from binary file.
@@ -56,10 +56,7 @@ def encode_file_stream(
     ...
 
 def decode_stream(
-    encoded_strings: Iterator[str],
-    method: EncodingMethod | None = None,
-    batch_size: int = 100,
-    progress: bool = False
+    encoded_strings: Iterator[str], method: EncodingMethod | None = None, batch_size: int = 100, progress: bool = False
 ) -> Iterator[bytes]:
     """
     Stream decode encoded strings.
@@ -76,9 +73,7 @@ def decode_stream(
     ...
 
 def batch_encode(
-    embeddings: list[list[int] | np.ndarray | bytes],
-    method: EncodingMethod = "auto",
-    **kwargs
+    embeddings: list[list[int] | np.ndarray | bytes], method: EncodingMethod = "auto", **kwargs
 ) -> list[str]:
     """
     Batch encode multiple embeddings efficiently.
@@ -97,23 +92,9 @@ class StreamingEncoder:
     """Context manager for streaming encoding operations."""
 
     def __init__(
-        self,
-        method: EncodingMethod = "auto",
-        batch_size: int = 100,
-        progress: bool = False,
-        **kwargs
+        self, method: EncodingMethod = "auto", batch_size: int = 100, progress: bool = False, **kwargs
     ) -> None: ...
-
     def __enter__(self) -> StreamingEncoder: ...
     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None: ...
-
-    def encode_stream(
-        self,
-        embeddings: Iterator[list[int] | np.ndarray | bytes]
-    ) -> Iterator[str]: ...
-
-    def encode_file_stream(
-        self,
-        file_path: str,
-        embedding_size: int
-    ) -> Iterator[str]: ...
+    def encode_stream(self, embeddings: Iterator[list[int] | np.ndarray | bytes]) -> Iterator[str]: ...
+    def encode_file_stream(self, file_path: str, embedding_size: int) -> Iterator[str]: ...

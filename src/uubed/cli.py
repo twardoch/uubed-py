@@ -29,7 +29,7 @@ def main() -> None:
     pass
 
 
-@main.command("encode") # Explicitly name the command
+@main.command("encode")  # Explicitly name the command
 @click.argument("input_file", type=click.File("rb"), default="-", metavar="INPUT")
 @click.option(
     "--method",
@@ -41,13 +41,7 @@ def main() -> None:
 @click.option("--output_file", "-o", type=click.File("w"), default="-", metavar="OUTPUT", help="Output file.")
 @click.option("--k", type=int, default=8, help="Top-k value for t8q64 method.")
 @click.option("--planes", type=int, default=64, help="Number of planes for shq64 method.")
-def encode_cmd(
-    input_file: BinaryIO,
-    method: EncodingMethod,
-    output_file: TextIO,
-    k: int,
-    planes: int
-) -> None:
+def encode_cmd(input_file: BinaryIO, method: EncodingMethod, output_file: TextIO, k: int, planes: int) -> None:
     """Encode embedding vector from INPUT and write to OUTPUT.
 
     INPUT can be a file path or '-' for stdin.
@@ -78,7 +72,7 @@ def encode_cmd(
                 TextColumn("[progress.description]{task.description}"),
                 console=console,
             ) as progress:
-                progress.add_task("Encoding...", total=None) # Total is unknown for stream.
+                progress.add_task("Encoding...", total=None)  # Total is unknown for stream.
                 result = encode(data, method=method, **kwargs)
 
         # Write the encoded result to the specified output file or stdout.
@@ -94,7 +88,7 @@ def encode_cmd(
         sys.exit(1)
 
 
-@main.command("decode") # Explicitly name the command
+@main.command("decode")  # Explicitly name the command
 @click.argument("input_file", type=click.File("r"), default="-", metavar="INPUT")
 @click.option(
     "--method",
@@ -104,11 +98,7 @@ def encode_cmd(
     help="Encoding method used for decoding (auto-detect if not specified). Only eq64 and mq64 support decoding.",
 )
 @click.option("--output_file", "-o", type=click.File("wb"), default="-", metavar="OUTPUT", help="Output file.")
-def decode_cmd(
-    input_file: TextIO,
-    method: EncodingMethod | None,
-    output_file: BinaryIO
-) -> None:
+def decode_cmd(input_file: TextIO, method: EncodingMethod | None, output_file: BinaryIO) -> None:
     """Decode encoded string from INPUT and write to OUTPUT.
 
     INPUT can be a file path or '-' for stdin.
@@ -129,7 +119,7 @@ def decode_cmd(
                 TextColumn("[progress.description]{task.description}"),
                 console=console,
             ) as progress:
-                progress.add_task("Decoding...", total=None) # Total is unknown for stream.
+                progress.add_task("Decoding...", total=None)  # Total is unknown for stream.
                 result = decode(encoded, method=method)
 
         # Write the decoded result (bytes) to the specified output file or stdout.
@@ -156,27 +146,18 @@ def decode_cmd(
     default="all",
     help="Encoding method to benchmark (or 'all' for all methods).",
 )
-def bench(
-    size: int,
-    dims: int,
-    iterations: int,
-    method: str
-) -> None:
+def bench(size: int, dims: int, iterations: int, method: str) -> None:
     """Benchmark encoding performance for specified methods and parameters."""
-    console.print(Panel.fit(
-        f"[bold]uubed Benchmark[/bold]\n"
-        f"Size: {size} embeddings\n"
-        f"Dimensions: {dims}\n"
-        f"Iterations: {iterations}",
-        title="Configuration"
-    ))
+    console.print(
+        Panel.fit(
+            f"[bold]uubed Benchmark[/bold]\nSize: {size} embeddings\nDimensions: {dims}\nIterations: {iterations}",
+            title="Configuration",
+        )
+    )
 
     # Generate random test data for benchmarking.
     console.print("\nGenerating test data...")
-    embeddings: list[bytes] = [
-        np.random.randint(0, 256, dims, dtype=np.uint8).tobytes()
-        for _ in range(size)
-    ]
+    embeddings: list[bytes] = [np.random.randint(0, 256, dims, dtype=np.uint8).tobytes() for _ in range(size)]
 
     # Determine which methods to benchmark.
     methods_to_benchmark: list[str] = get_available_encoders() if method == "all" else [method]
@@ -193,7 +174,7 @@ def bench(
         console.print(f"\nBenchmarking {m}...")
 
         # Warm-up phase to ensure JIT compilation or caching doesn't skew results.
-        for emb in embeddings[:10]: # Process a small subset first.
+        for emb in embeddings[:10]:  # Process a small subset first.
             encode(emb, method=m)
 
         # Measure the time taken for multiple iterations of encoding.
@@ -207,15 +188,10 @@ def bench(
         total_time: float = end_time - start_time
         total_ops: int = size * iterations
         per_embedding_us: float = (total_time / total_ops) * 1_000_000  # Convert to microseconds.
-        throughput: float = total_ops / total_time # Embeddings per second.
+        throughput: float = total_ops / total_time  # Embeddings per second.
 
         # Add results to the table.
-        table.add_row(
-            m,
-            f"{total_time:.3f}",
-            f"{per_embedding_us:.2f}",
-            f"{throughput:,.0f}"
-        )
+        table.add_row(m, f"{total_time:.3f}", f"{per_embedding_us:.2f}", f"{throughput:,.0f}")
 
     # Print the benchmark results table.
     console.print("\n", table)
@@ -224,11 +200,9 @@ def bench(
 @main.command()
 def info() -> None:
     """Display build information and feature flags of the uubed installation."""
-    console.print(Panel.fit(
-        f"[bold]uubed v{__version__}[/bold]\n"
-        f"High-performance encoding for embedding vectors",
-        title="About"
-    ))
+    console.print(
+        Panel.fit(f"[bold]uubed v{__version__}[/bold]\nHigh-performance encoding for embedding vectors", title="About")
+    )
 
     # Check and display native extension availability.
     native_status: str = "[green]✓ Available[/green]" if is_native_available() else "[red]✗ Not available[/red]"

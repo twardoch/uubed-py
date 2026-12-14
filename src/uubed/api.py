@@ -29,11 +29,7 @@ from .validation import (
 EncodingMethod = Literal["eq64", "shq64", "t8q64", "zoq64", "mq64", "auto"]
 
 
-def encode(
-    embedding: list[int] | np.ndarray | bytes,
-    method: EncodingMethod = "auto",
-    **kwargs: Any
-) -> str:
+def encode(embedding: list[int] | np.ndarray | bytes, method: EncodingMethod = "auto", **kwargs: Any) -> str:
     """
     Encodes an embedding vector into a uubed string using the specified method.
 
@@ -122,7 +118,7 @@ def encode(
         # Step 4: Merge configuration defaults with provided keyword arguments.
         # Keyword arguments (`kwargs`) always take precedence over values loaded from the configuration.
         config = get_config()
-        if method != "auto": # Apply config parameters only if a specific method is chosen
+        if method != "auto":  # Apply config parameters only if a specific method is chosen
             config_params: dict[str, Any] = config.get_encoding_params(method)
             merged_kwargs: dict[str, Any] = {**config_params, **kwargs}
         else:
@@ -142,13 +138,13 @@ def encode(
         # Step 7: Perform special validation for 'k' parameter in 't8q64' method.
         # The 'k' value (number of top indices) must be less than the total size of the embedding.
         if method == "t8q64":
-            k: int = validated_params.get('k', 8)
+            k: int = validated_params.get("k", 8)
             if k >= embedding_array.size:
                 raise validation_error(
                     f"k parameter ({k}) must be smaller than embedding size ({embedding_array.size})",
                     parameter="k",
                     expected=f"< {embedding_array.size}",
-                    received=f"{k}"
+                    received=f"{k}",
                 )
 
         # Step 8: Estimate and validate memory usage.
@@ -184,7 +180,7 @@ def encode(
             raise encoding_error(
                 f"Unsupported encoding method: {method}",
                 method=method,
-                suggestion="Ensure a valid encoding method is selected or configured."
+                suggestion="Ensure a valid encoding method is selected or configured.",
             )
         except Exception as e:
             # Catch any exception originating from native calls and re-raise it
@@ -192,7 +188,7 @@ def encode(
             raise encoding_error(
                 f"Native encoding failed: {e!s}",
                 method=method,
-                suggestion="Check if the native extension is properly installed and compatible with your system."
+                suggestion="Check if the native extension is properly installed and compatible with your system.",
             ) from e
 
     except UubedValidationError:
@@ -207,8 +203,8 @@ def encode(
         # Safely access 'method' if it was defined before the exception occurred.
         raise encoding_error(
             f"An unexpected error occurred during encoding: {e!s}",
-            method=method if 'method' in locals() else "unknown",
-            suggestion="Please report this issue with the full traceback to the developers."
+            method=method if "method" in locals() else "unknown",
+            suggestion="Please report this issue with the full traceback to the developers.",
         ) from e
 
 
@@ -244,7 +240,7 @@ def _auto_select_method(embedding: np.ndarray) -> str:
 
     # Calculate sparsity: the proportion of non-zero elements in the embedding.
     # This helps in deciding if a sparse-friendly encoding method like t8q64 is suitable.
-    if size > 0: # Prevent division by zero for empty embeddings, though validation should ideally prevent this state.
+    if size > 0:  # Prevent division by zero for empty embeddings, though validation should ideally prevent this state.
         sparsity: float = np.count_nonzero(embedding) / size
     else:
         # For an empty embedding, sparsity is effectively 0.0, meaning no non-zero elements.
@@ -309,7 +305,7 @@ def decode(encoded: str, method: EncodingMethod | None = None) -> bytes:
                 "Encoded input must be a string",
                 parameter="encoded",
                 expected="string in q64 format",
-                received=f"{type(encoded).__name__}"
+                received=f"{type(encoded).__name__}",
             )
 
         if not encoded.strip():
@@ -317,7 +313,7 @@ def decode(encoded: str, method: EncodingMethod | None = None) -> bytes:
                 "Encoded string cannot be empty or whitespace-only",
                 parameter="encoded",
                 expected="non-empty string in q64 format",
-                received="empty or whitespace-only string"
+                received="empty or whitespace-only string",
             )
 
         # Auto-detect the encoding method if not explicitly provided.
@@ -334,18 +330,18 @@ def decode(encoded: str, method: EncodingMethod | None = None) -> bytes:
             raise UubedDecodingError(
                 f"Decoding not supported for '{method}' method.",
                 method=method,
-                suggestion=f"'{method}' is a lossy compression method. Only 'eq64' and 'mq64' support full decoding back to original bytes."
+                suggestion=f"'{method}' is a lossy compression method. Only 'eq64' and 'mq64' support full decoding back to original bytes.",
             )
 
         # Dispatch the decoding task to the appropriate native decoder.
         # Similar to encoding, native calls are wrapped for robust error handling.
         try:
-            decoded_result: bytes | list[int] # Type hint for decoded_result
+            decoded_result: bytes | list[int]  # Type hint for decoded_result
             if method == "mq64":
                 decoded_result = mq64_decode_native(encoded)
-            else: # Assumed to be eq64 if not mq64 and passed previous check
+            else:  # Assumed to be eq64 if not mq64 and passed previous check
                 decoded_result = q64_decode_native(encoded)
-            return bytes(decoded_result) # Ensure the result is always bytes
+            return bytes(decoded_result)  # Ensure the result is always bytes
 
         except Exception as e:
             # Catch any exception from native calls and re-raise as a specific decoding error.
@@ -354,7 +350,7 @@ def decode(encoded: str, method: EncodingMethod | None = None) -> bytes:
                 method=method,
                 encoded_string=encoded,
                 suggestion="Check if the encoded string is valid and matches the specified method. "
-                           "Ensure the native extension is properly installed and compatible."
+                "Ensure the native extension is properly installed and compatible.",
             ) from e
 
     except UubedValidationError:
@@ -371,9 +367,9 @@ def decode(encoded: str, method: EncodingMethod | None = None) -> bytes:
         # and wrap them in a UubedDecodingError for consistent error handling.
         raise UubedDecodingError(
             f"An unexpected error occurred during decoding: {e!s}",
-            method=method if 'method' in locals() else "unknown", # Safely access 'method'
-            encoded_string=encoded if 'encoded' in locals() else "unknown", # Safely access 'encoded'
-            suggestion="Please report this issue with the full traceback."
+            method=method if "method" in locals() else "unknown",  # Safely access 'method'
+            encoded_string=encoded if "encoded" in locals() else "unknown",  # Safely access 'encoded'
+            suggestion="Please report this issue with the full traceback.",
         ) from e
 
 
@@ -406,5 +402,5 @@ def _auto_detect_method(encoded: str) -> str:
         "Cannot auto-detect encoding method from string pattern.",
         encoded_string=encoded,
         suggestion="Please specify the 'method' parameter explicitly when decoding. "
-                   "Auto-detection currently only works for 'eq64' method (which includes dots)."
+        "Auto-detection currently only works for 'eq64' method (which includes dots).",
     )

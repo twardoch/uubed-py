@@ -24,7 +24,7 @@ from .exceptions import UubedDecodingError, UubedValidationError
 class MatryoshkaEncoder:
     """
     Encoder for Matryoshka embeddings with multiple granularity levels.
-    
+
     Matryoshka embeddings contain multiple nested representations where
     the first k dimensions contain a valid embedding of lower dimensionality.
     This encoder can create separate encodings for each level, allowing
@@ -35,11 +35,11 @@ class MatryoshkaEncoder:
         self,
         dimensions: list[int],
         base_method: EncodingMethod = "auto",
-        level_methods: dict[int, EncodingMethod] | None = None
+        level_methods: dict[int, EncodingMethod] | None = None,
     ):
         """
         Initialize the Matryoshka encoder.
-        
+
         Args:
             dimensions: A list of embedding dimensions that define the granularity levels.
                         These dimensions must be sorted in ascending order.
@@ -48,7 +48,7 @@ class MatryoshkaEncoder:
             level_methods: An optional dictionary mapping specific dimension sizes
                            to their preferred encoding methods. This overrides `base_method`
                            for the specified dimensions.
-        
+
         Raises:
             ValueError: If `dimensions` is empty or contains non-positive values.
         """
@@ -69,39 +69,35 @@ class MatryoshkaEncoder:
     def get_method_for_level(self, dimension: int) -> EncodingMethod:
         """
         Retrieves the appropriate encoding method for a given dimension level.
-        
+
         Args:
             dimension: The dimension level for which to get the encoding method.
-            
+
         Returns:
             EncodingMethod: The encoding method configured for that dimension, or the base method.
         """
         return self.level_methods.get(dimension, self.base_method)
 
     def encode_level(
-        self,
-        embedding: list[float] | np.ndarray,
-        dimension: int,
-        method: EncodingMethod | None = None,
-        **kwargs: Any
+        self, embedding: list[float] | np.ndarray, dimension: int, method: EncodingMethod | None = None, **kwargs: Any
     ) -> str:
         """
         Encodes a specific dimension level of a Matryoshka embedding.
-        
+
         This method extracts the relevant portion of the embedding and encodes it
         using the specified or default method. It relies on the main `uubed.api.encode`
         function for the actual encoding, which handles input validation and normalization.
-        
+
         Args:
             embedding: The full embedding vector (list of floats or NumPy array).
             dimension: The dimension level to extract and encode (e.g., 64, 128).
             method: Optional override for the encoding method for this specific level.
                     If `None`, the level-specific or base method from `__init__` is used.
             **kwargs: Additional method-specific parameters passed to `uubed.api.encode`.
-            
+
         Returns:
             str: The encoded string for the specified dimension level.
-            
+
         Raises:
             ValueError: If the requested `dimension` is not configured in the encoder,
                         or if the input `embedding` has fewer dimensions than requested.
@@ -133,20 +129,17 @@ class MatryoshkaEncoder:
         return encode(level_embedding, method=encoding_method, **kwargs)
 
     def encode_all_levels(
-        self,
-        embedding: list[float] | np.ndarray,
-        method: EncodingMethod | None = None,
-        **kwargs: Any
+        self, embedding: list[float] | np.ndarray, method: EncodingMethod | None = None, **kwargs: Any
     ) -> dict[int, str]:
         """
         Encodes the input embedding at all configured dimension levels.
-        
+
         Args:
             embedding: The full embedding vector (list of floats or NumPy array).
             method: Optional override for the encoding method for all levels.
                     If `None`, level-specific or base methods are used.
             **kwargs: Additional method-specific parameters passed to `uubed.api.encode`.
-            
+
         Returns:
             Dict[int, str]: A dictionary where keys are dimension levels and values
                             are the corresponding encoded strings.
@@ -157,34 +150,27 @@ class MatryoshkaEncoder:
         for dim in self.dimensions:
             # Determine the encoding method for the current level.
             encoding_method: EncodingMethod = method or self.get_method_for_level(dim)
-            results[dim] = self.encode_level(
-                embedding, dim, method=encoding_method, **kwargs
-            )
+            results[dim] = self.encode_level(embedding, dim, method=encoding_method, **kwargs)
 
         return results
 
-    def decode_level(
-        self,
-        encoded: str,
-        dimension: int,
-        method: EncodingMethod | None = None
-    ) -> np.ndarray:
+    def decode_level(self, encoded: str, dimension: int, method: EncodingMethod | None = None) -> np.ndarray:
         """
         Decodes an encoded string back to a NumPy array for a specific dimension level.
-        
+
         Args:
             encoded: The encoded string to decode.
             dimension: The original dimension level of the embedding that was encoded.
             method: Optional override for the encoding method used. If `None`, auto-detection
                     or level-specific method is used.
-            
+
         Returns:
             np.ndarray: The decoded embedding vector as a NumPy array of `uint8`.
-            
+
         Raises:
             NotImplementedError: If the encoding method used is lossy and does not support full decoding.
             UubedDecodingError: If the decoding operation fails.
-        
+
         Note:
             Only lossless encoding methods (currently `eq64` and `mq64`) support full decoding
             back to the original byte representation. Attempting to decode lossy methods
@@ -205,20 +191,16 @@ class MatryoshkaEncoder:
         # Convert the bytes back to a NumPy array of unsigned 8-bit integers.
         return np.frombuffer(decoded_bytes, dtype=np.uint8)
 
-    def get_encoding_stats(
-        self,
-        embedding: list[float] | np.ndarray,
-        **kwargs: Any
-    ) -> dict[int, dict[str, Any]]:
+    def get_encoding_stats(self, embedding: list[float] | np.ndarray, **kwargs: Any) -> dict[int, dict[str, Any]]:
         """
         Calculates and returns encoding statistics for all configured dimension levels.
-        
+
         This provides insights into the compression ratio and encoded length for each level.
-        
+
         Args:
             embedding: The full embedding vector (list of floats or NumPy array).
             **kwargs: Additional method-specific parameters passed to `uubed.api.encode`.
-            
+
         Returns:
             Dict[int, Dict[str, Any]]: A dictionary where keys are dimension levels and values
                                        are dictionaries containing statistics for that level,
@@ -235,7 +217,7 @@ class MatryoshkaEncoder:
 
             # Calculate original and encoded byte sizes.
             original_bytes: int = dim  # Assuming 1 byte per dimension for uint8 representation.
-            encoded_bytes: int = len(encoded.encode('utf-8')) # Get byte length of the UTF-8 encoded string.
+            encoded_bytes: int = len(encoded.encode("utf-8"))  # Get byte length of the UTF-8 encoded string.
 
             # Calculate compression ratio.
             compression_ratio: float = original_bytes / encoded_bytes if encoded_bytes > 0 else 0.0
@@ -246,7 +228,7 @@ class MatryoshkaEncoder:
                 "encoded_bytes": encoded_bytes,
                 "original_bytes": original_bytes,
                 "compression_ratio": compression_ratio,
-                "encoded_sample": encoded[:20] + "..." if len(encoded) > 20 else encoded
+                "encoded_sample": encoded[:20] + "..." if len(encoded) > 20 else encoded,
             }
 
         return stats
@@ -255,7 +237,7 @@ class MatryoshkaEncoder:
 class MatryoshkaSearchIndex:
     """
     A basic search index for Matryoshka embeddings, supporting progressive refinement.
-    
+
     This index allows storing embeddings at multiple granularity levels and performing
     searches that can start with lower-dimensional representations and progressively
     refine to higher dimensions for more accurate results. Note that the similarity
@@ -263,14 +245,10 @@ class MatryoshkaSearchIndex:
     suitable for robust vector similarity search in production environments.
     """
 
-    def __init__(
-        self,
-        encoder: MatryoshkaEncoder,
-        enable_progressive_search: bool = True
-    ):
+    def __init__(self, encoder: MatryoshkaEncoder, enable_progressive_search: bool = True):
         """
         Initialize the Matryoshka search index.
-        
+
         Args:
             encoder: An instance of `MatryoshkaEncoder` configured with the desired
                      dimension levels and encoding methods.
@@ -291,17 +269,17 @@ class MatryoshkaSearchIndex:
         embedding_id: str,
         embedding: list[float] | np.ndarray,
         metadata: dict[str, Any] | None = None,
-        **kwargs: Any
+        **kwargs: Any,
     ) -> dict[int, str]:
         """
         Adds an embedding to the index at all configured dimension levels.
-        
+
         Args:
             embedding_id: A unique string identifier for the embedding.
             embedding: The full embedding vector (list of floats or NumPy array).
             metadata: Optional dictionary of additional metadata to store with the embedding.
             **kwargs: Encoding parameters passed to the `MatryoshkaEncoder`.
-            
+
         Returns:
             Dict[int, str]: A dictionary of encoded strings for each dimension level.
         """
@@ -311,7 +289,7 @@ class MatryoshkaSearchIndex:
         # Store the encoded strings in the index, organized by dimension level.
         for dim, encoded in encoded_levels.items():
             if dim not in self.index:
-                self.index[dim] = {} # Initialize dictionary for this dimension if it doesn't exist.
+                self.index[dim] = {}  # Initialize dictionary for this dimension if it doesn't exist.
             self.index[dim][embedding_id] = encoded
 
         # Store any associated metadata.
@@ -326,22 +304,22 @@ class MatryoshkaSearchIndex:
         dimension: int,
         top_k: int = 10,
         method: EncodingMethod | None = None,
-        **kwargs: Any
+        **kwargs: Any,
     ) -> list[tuple[str, str, float]]:
         """
         Searches for similar embeddings at a specific dimension level.
-        
+
         This method encodes the query embedding at the specified dimension and
         then compares it against all indexed embeddings at that same dimension
         using a simple string similarity metric.
-        
+
         Args:
             query_embedding: The query embedding vector (list of floats or NumPy array).
             dimension: The dimension level to perform the search on.
             top_k: The number of top similar results to return. Defaults to 10.
             method: Optional override for the encoding method for the query embedding.
             **kwargs: Encoding parameters passed to the `MatryoshkaEncoder`.
-            
+
         Returns:
             List[Tuple[str, str, float]]: A list of tuples, where each tuple contains:
                                          (embedding_id, encoded_string_at_dimension, similarity_score).
@@ -352,9 +330,7 @@ class MatryoshkaSearchIndex:
             return []
 
         # Encode the query embedding at the specified dimension level.
-        query_encoded: str = self.encoder.encode_level(
-            query_embedding, dimension, method=method, **kwargs
-        )
+        query_encoded: str = self.encoder.encode_level(query_embedding, dimension, method=method, **kwargs)
 
         # Perform a simple string similarity comparison against all indexed embeddings
         # at this dimension level. This is for demonstration purposes only.
@@ -372,15 +348,15 @@ class MatryoshkaSearchIndex:
         query_embedding: list[float] | np.ndarray,
         initial_candidates: int = 100,
         final_top_k: int = 10,
-        **kwargs: Any
+        **kwargs: Any,
     ) -> list[tuple[str, dict[int, str], float]]:
         """
         Performs a progressive search starting from the lowest dimension level.
-        
+
         This strategy refines candidates through successive dimension levels,
         aiming to improve search accuracy while potentially reducing computation
         by filtering out less relevant candidates early.
-        
+
         Args:
             query_embedding: The query embedding vector (list of floats or NumPy array).
             initial_candidates: The number of top candidates to retrieve from the first (lowest)
@@ -388,7 +364,7 @@ class MatryoshkaSearchIndex:
             final_top_k: The final number of top similar results to return after all
                          refinement stages. Defaults to 10.
             **kwargs: Encoding parameters passed to the `MatryoshkaEncoder`.
-            
+
         Returns:
             List[Tuple[str, Dict[int, str], float]]: A list of tuples, where each tuple contains:
                                                      (embedding_id, all_encodings_for_id, final_similarity_score).
@@ -402,15 +378,13 @@ class MatryoshkaSearchIndex:
             # Format results to match the progressive search output structure.
             return [(r[0], {highest_dim: r[1]}, r[2]) for r in results_single_level]
 
-        current_candidates: set[str] = set() # Set to store candidate embedding IDs.
+        current_candidates: set[str] = set()  # Set to store candidate embedding IDs.
 
         # Iterate through dimension levels, from lowest to highest.
         for i, dim in enumerate(self.encoder.dimensions):
             if i == 0:
                 # First level: Perform an initial broad search to get candidates.
-                results_first_level = self.search_level(
-                    query_embedding, dim, initial_candidates, **kwargs
-                )
+                results_first_level = self.search_level(query_embedding, dim, initial_candidates, **kwargs)
                 current_candidates = {r[0] for r in results_first_level}
             else:
                 # Subsequent levels: Refine the current set of candidates.
@@ -426,13 +400,15 @@ class MatryoshkaSearchIndex:
                 for candidate_id in current_candidates:
                     if candidate_id in self.index[dim]:
                         encoded_candidate_str: str = self.index[dim][candidate_id]
-                        similarity: float = self._calculate_string_similarity(query_encoded_current_dim, encoded_candidate_str)
+                        similarity: float = self._calculate_string_similarity(
+                            query_encoded_current_dim, encoded_candidate_str
+                        )
                         candidates_scores.append((candidate_id, similarity))
 
                 # Sort candidates by similarity and select a reduced set for the next level.
                 candidates_scores.sort(key=lambda x: x[1], reverse=True)
                 # Dynamically adjust the number of candidates to keep.
-                keep_count: int = min(len(candidates_scores), max(final_top_k, initial_candidates // (2 ** i)))
+                keep_count: int = min(len(candidates_scores), max(final_top_k, initial_candidates // (2**i)))
                 current_candidates = {cs[0] for cs in candidates_scores[:keep_count]}
 
         # Final scoring at the highest dimension level for the remaining candidates.
@@ -450,7 +426,9 @@ class MatryoshkaSearchIndex:
 
                 # Calculate the final similarity score using the highest dimension.
                 encoded_final_candidate: str = self.index[highest_dim][candidate_id]
-                final_similarity: float = self._calculate_string_similarity(query_encoded_highest_dim, encoded_final_candidate)
+                final_similarity: float = self._calculate_string_similarity(
+                    query_encoded_highest_dim, encoded_final_candidate
+                )
                 final_results.append((candidate_id, all_encodings_for_candidate, final_similarity))
 
         # Sort the final results by similarity and return the top_k.
@@ -460,20 +438,20 @@ class MatryoshkaSearchIndex:
     def _calculate_string_similarity(self, str1: str, str2: str) -> float:
         """
         Calculates a simple character-wise similarity between two strings.
-        
+
         This function is intended for demonstration purposes within the MatryoshkaSearchIndex
         and is NOT a suitable metric for true vector embedding similarity. It computes
         the proportion of matching characters at corresponding positions.
-        
+
         Args:
             str1: The first string.
             str2: The second string.
-            
+
         Returns:
             float: A similarity score between 0.0 and 1.0. Returns 0.0 if strings have different lengths.
         """
         if len(str1) != len(str2):
-            return 0.0 # Strings of different lengths are considered completely dissimilar.
+            return 0.0  # Strings of different lengths are considered completely dissimilar.
 
         # Count matching characters at the same positions.
         matches: int = sum(c1 == c2 for c1, c2 in zip(str1, str2, strict=False))
@@ -483,7 +461,7 @@ class MatryoshkaSearchIndex:
     def get_index_stats(self) -> dict[str, Any]:
         """
         Retrieves statistics about the current state of the search index.
-        
+
         Returns:
             Dict[str, Any]: A dictionary containing:
                             - `total_embeddings`: The total number of unique embeddings indexed.
@@ -495,31 +473,26 @@ class MatryoshkaSearchIndex:
         stats: dict[str, Any] = {
             "total_embeddings": len(self.metadata),
             "dimensions": self.encoder.dimensions,
-            "levels": {}
+            "levels": {},
         }
 
         for dim in self.encoder.dimensions:
             if dim in self.index:
-                stats["levels"][dim] = {
-                    "count": len(self.index[dim]),
-                    "method": self.encoder.get_method_for_level(dim)
-                }
+                stats["levels"][dim] = {"count": len(self.index[dim]), "method": self.encoder.get_method_for_level(dim)}
 
         return stats
 
 
 def create_adaptive_matryoshka_encoder(
-    max_dimension: int,
-    num_levels: int = 4,
-    progression: str = "exponential"
+    max_dimension: int, num_levels: int = 4, progression: str = "exponential"
 ) -> MatryoshkaEncoder:
     """
     Creates a `MatryoshkaEncoder` instance with adaptively selected dimension levels.
-    
+
     This function helps in setting up a `MatryoshkaEncoder` by automatically determining
     the intermediate dimension levels based on a specified progression type.
     It also suggests appropriate encoding methods for each level based on common heuristics.
-    
+
     Args:
         max_dimension: The maximum dimension of the full embedding. This will be the highest
                        dimension level in the generated encoder.
@@ -530,10 +503,10 @@ def create_adaptive_matryoshka_encoder(
                      - "exponential": Dimensions increase exponentially.
                      - "powers_of_2": Dimensions are powers of 2 (e.g., 64, 128, 256).
                      Defaults to "exponential".
-            
+
     Returns:
         MatryoshkaEncoder: A configured instance of `MatryoshkaEncoder`.
-        
+
     Raises:
         ValueError: If an unknown `progression` type is specified.
     """
@@ -556,18 +529,18 @@ def create_adaptive_matryoshka_encoder(
     elif progression == "powers_of_2":
         # Calculate starting power to ensure max_dimension is included or approximated.
         # This logic aims to generate powers of 2 that are relevant to the max_dimension.
-        if max_dimension <= 0: # Handle edge case for max_dimension
+        if max_dimension <= 0:  # Handle edge case for max_dimension
             raise ValueError("max_dimension must be positive for 'powers_of_2' progression.")
 
         # Find the largest power of 2 less than or equal to max_dimension
-        current_power_of_2 = 2**(int(math.log2(max_dimension)))
+        current_power_of_2 = 2 ** (int(math.log2(max_dimension)))
 
         # Generate dimensions by going downwards from current_power_of_2
         temp_dims = []
         while current_power_of_2 >= 1 and len(temp_dims) < num_levels:
             temp_dims.append(current_power_of_2)
             current_power_of_2 //= 2
-        dimensions = sorted(temp_dims) # Sort to ensure ascending order
+        dimensions = sorted(temp_dims)  # Sort to ensure ascending order
 
         # Ensure max_dimension is always included if it's not already the highest power of 2
         if max_dimension not in dimensions:
@@ -575,7 +548,9 @@ def create_adaptive_matryoshka_encoder(
             dimensions.sort()
 
     else:
-        raise ValueError(f"Unknown progression type: {progression}. Expected 'linear', 'exponential', or 'powers_of_2'.")
+        raise ValueError(
+            f"Unknown progression type: {progression}. Expected 'linear', 'exponential', or 'powers_of_2'."
+        )
 
     # Ensure dimensions are unique, sorted, and do not exceed max_dimension.
     # Using set to remove duplicates, then sorting.
@@ -589,6 +564,6 @@ def create_adaptive_matryoshka_encoder(
         elif dim <= 256:
             level_methods[dim] = "t8q64"  # Sparse for medium dimensions.
         else:
-            level_methods[dim] = "eq64"   # Full precision for large dimensions.
+            level_methods[dim] = "eq64"  # Full precision for large dimensions.
 
     return MatryoshkaEncoder(dimensions, level_methods=level_methods)

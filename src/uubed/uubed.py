@@ -19,10 +19,7 @@ from typing import Any, Dict, List, Optional, Union
 __version__ = "0.1.0"
 
 # Configure logging for the module.
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
 
@@ -42,6 +39,7 @@ class Config:
                                             arbitrary key-value pairs related to this configuration.
                                             Defaults to `None`.
     """
+
     name: str
     value: str | int | float
     options: dict[str, Any] | None = None
@@ -50,8 +48,8 @@ class Config:
 def process_data(
     data: list[Any],
     config: Config | None = None,
-    *, # Enforce keyword-only arguments after this point
-    debug: bool = False
+    *,  # Enforce keyword-only arguments after this point
+    debug: bool = False,
 ) -> dict[str, Any]:
     """
     Processes the input data according to specified configuration.
@@ -128,9 +126,7 @@ def main() -> None:
     try:
         # Example configuration setup.
         example_config = Config(
-            name="default_processing",
-            value="example_value",
-            options={"setting_a": 123, "setting_b": "abc"}
+            name="default_processing", value="example_value", options={"setting_a": 123, "setting_b": "abc"}
         )
 
         # Example data for processing. Using non-empty data to avoid immediate ValueError.

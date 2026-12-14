@@ -38,10 +38,7 @@ class TestExceptionHierarchy:
     def test_base_exception(self):
         """Test base UubedError exception."""
         error = UubedError(
-            "Test message",
-            suggestion="Test suggestion",
-            error_code="TEST_ERROR",
-            context={"param": "value"}
+            "Test message", suggestion="Test suggestion", error_code="TEST_ERROR", context={"param": "value"}
         )
 
         assert "Test message" in str(error)
@@ -58,7 +55,7 @@ class TestExceptionHierarchy:
             parameter="embedding",
             expected="numpy array",
             received="string",
-            suggestion="Convert to numpy array"
+            suggestion="Convert to numpy array",
         )
 
         assert "Invalid input" in str(error)
@@ -70,10 +67,7 @@ class TestExceptionHierarchy:
     def test_encoding_error(self):
         """Test UubedEncodingError with method details."""
         error = UubedEncodingError(
-            "Encoding failed",
-            method="shq64",
-            embedding_shape=(128,),
-            suggestion="Check parameters"
+            "Encoding failed", method="shq64", embedding_shape=(128,), suggestion="Check parameters"
         )
 
         assert "shq64" in str(error)
@@ -323,6 +317,7 @@ class TestGPUValidation:
         # This will only work if CuPy is not installed
         try:
             import cupy
+
             pytest.skip("CuPy is available, skipping no-CuPy test")
         except ImportError:
             # CuPy not available, test should fail gracefully
@@ -334,6 +329,7 @@ class TestGPUValidation:
         """Test GPU device ID validation."""
         try:
             import cupy
+
             # Test invalid device ID type
             with pytest.raises(UubedValidationError) as exc_info:
                 validate_gpu_parameters(device_id="invalid")
@@ -364,8 +360,8 @@ def test_error_context_preservation():
         # This should trigger a validation error
         encode("invalid", method="eq64")
     except UubedValidationError as e:
-        assert hasattr(e, 'context')
-        assert hasattr(e, 'suggestion')
+        assert hasattr(e, "context")
+        assert hasattr(e, "suggestion")
         assert e.error_code == "VALIDATION_ERROR"
 
 

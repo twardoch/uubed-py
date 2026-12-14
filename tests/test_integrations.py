@@ -14,6 +14,7 @@ class TestLangChainIntegration:
         """Test that LangChain integration can be imported."""
         try:
             from uubed.integrations.langchain import UubedEncoder
+
             assert UubedEncoder is not None
         except ImportError:
             pytest.skip("LangChain not available")
@@ -48,6 +49,7 @@ class TestLangChainIntegration:
 
     def test_mock_uubed_encoder(self):
         """Test UubedEncoder with mocked dependencies."""
+
         # Mock the Document class
         class MockDocument:
             def __init__(self, page_content, metadata=None):
@@ -65,6 +67,7 @@ class TestLangChainIntegration:
                 for doc, emb in zip(documents, embeddings, strict=False):
                     # Simulate encoding
                     from uubed import encode
+
                     emb_array = np.array(emb)
                     if emb_array.min() < 0 or emb_array.max() > 255:
                         emb_uint8 = ((emb_array + 1) * 127.5).clip(0, 255).astype(np.uint8)
@@ -106,6 +109,7 @@ class TestVectorDBConnectors:
     def test_import_vectordb_connectors(self):
         """Test that vector DB connectors can be imported."""
         from uubed.integrations.vectordb import VectorDBConnector, get_connector
+
         assert get_connector is not None
         assert VectorDBConnector is not None
 
@@ -126,6 +130,7 @@ class TestVectorDBConnectors:
 
     def test_mock_chroma_connector(self):
         """Test ChromaDB connector with mocked dependencies."""
+
         # Mock ChromaDB
         class MockChromaClient:
             def __init__(self):
@@ -146,12 +151,7 @@ class TestVectorDBConnectors:
 
             def add(self, embeddings, documents, metadatas, ids):
                 for emb, doc, meta, id_ in zip(embeddings, documents, metadatas, ids, strict=False):
-                    self.data.append({
-                        "id": id_,
-                        "embedding": emb,
-                        "document": doc,
-                        "metadata": meta
-                    })
+                    self.data.append({"id": id_, "embedding": emb, "document": doc, "metadata": meta})
 
             def query(self, query_embeddings, n_results, where=None, include=None):
                 results = self.data[:n_results]
@@ -159,14 +159,15 @@ class TestVectorDBConnectors:
                     "ids": [[r["id"] for r in results]],
                     "documents": [[r["document"] for r in results]],
                     "metadatas": [[r["metadata"] for r in results]],
-                    "distances": [[0.5] * len(results)]
+                    "distances": [[0.5] * len(results)],
                 }
 
         # Test with mock
         # Create a mock module for chromadb since it doesn't exist as an attribute
         import sys
-        mock_chromadb = type(sys)('mock_chromadb')
-        with patch.dict('sys.modules', {'chromadb': mock_chromadb}):
+
+        mock_chromadb = type(sys)("mock_chromadb")
+        with patch.dict("sys.modules", {"chromadb": mock_chromadb}):
             mock_chromadb.Client = MockChromaClient
             mock_chromadb.PersistentClient = MockChromaClient
 
@@ -221,6 +222,7 @@ class TestGPUIntegration:
     def test_import_gpu_module(self):
         """Test that GPU module can be imported."""
         from uubed.gpu import get_gpu_info, is_gpu_available
+
         assert is_gpu_available is not None
         assert get_gpu_info is not None
 
@@ -239,10 +241,7 @@ class TestGPUIntegration:
         """Test GPU fallback to CPU when not available."""
         from uubed.gpu import gpu_encode_batch
 
-        embeddings = [
-            np.random.randint(0, 256, 64, dtype=np.uint8)
-            for _ in range(5)
-        ]
+        embeddings = [np.random.randint(0, 256, 64, dtype=np.uint8) for _ in range(5)]
 
         # Should work regardless of GPU availability
         encoded = gpu_encode_batch(embeddings, method="shq64")
@@ -256,6 +255,7 @@ class TestMatryoshkaIntegration:
     def test_import_matryoshka_module(self):
         """Test that Matryoshka module can be imported."""
         from uubed.matryoshka import MatryoshkaEncoder, create_adaptive_matryoshka_encoder
+
         assert MatryoshkaEncoder is not None
         assert create_adaptive_matryoshka_encoder is not None
 
@@ -289,9 +289,7 @@ class TestMatryoshkaIntegration:
 
         # Test with different progressions
         for progression in ["linear", "exponential", "powers_of_2"]:
-            encoder = create_adaptive_matryoshka_encoder(
-                256, num_levels=3, progression=progression
-            )
+            encoder = create_adaptive_matryoshka_encoder(256, num_levels=3, progression=progression)
             assert len(encoder.dimensions) == 3
 
 
@@ -304,14 +302,17 @@ class TestIntegrationConsistency:
 
         # Core API
         from uubed.api import encode
+
         core_encoded = encode(test_embedding, method="shq64")
 
         # Streaming API
         from uubed.streaming import encode_stream
+
         streaming_encoded = list(encode_stream([test_embedding], method="shq64"))[0]
 
         # GPU API (should fallback to CPU)
         from uubed.gpu import gpu_encode_batch
+
         gpu_encoded = gpu_encode_batch([test_embedding], method="shq64")[0]
 
         # All should produce the same result

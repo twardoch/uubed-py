@@ -20,6 +20,7 @@ import numpy as np
 try:
     import cupy as cp
     from cupy import ndarray as CupyArray
+
     GPU_AVAILABLE: bool = True
 except ImportError:
     # If CuPy is not installed, set GPU_AVAILABLE to False and define dummy types.
@@ -92,7 +93,9 @@ class GPUEncoder:
             RuntimeError: If GPU acceleration is not available (CuPy not installed or no CUDA device).
         """
         if not GPU_AVAILABLE:
-            raise RuntimeError("GPU acceleration not available. Please install CuPy and ensure a CUDA-enabled GPU is present.")
+            raise RuntimeError(
+                "GPU acceleration not available. Please install CuPy and ensure a CUDA-enabled GPU is present."
+            )
 
         self.device_id: int = device_id
         # Set the current CUDA device for this encoder instance.
@@ -130,10 +133,7 @@ class GPUEncoder:
         return cp.asnumpy(data)
 
     def batch_simhash_q64_gpu(
-        self,
-        embeddings: list[np.ndarray] | np.ndarray,
-        planes: int = 64,
-        seed: int = 42
+        self, embeddings: list[np.ndarray] | np.ndarray, planes: int = 64, seed: int = 42
     ) -> list[str]:
         """
         Performs GPU-accelerated batch SimHash (shq64) encoding.
@@ -148,7 +148,7 @@ class GPUEncoder:
                                                                a batch of embeddings.
             planes (int): The number of random projection planes to use. Defaults to 64.
             seed (int): The random seed for reproducibility of random projections. Defaults to 42.
-            
+
         Returns:
             List[str]: A list of encoded strings, one for each embedding in the batch.
         """
@@ -198,11 +198,7 @@ class GPUEncoder:
 
         return results
 
-    def batch_top_k_q64_gpu(
-        self,
-        embeddings: list[np.ndarray] | np.ndarray,
-        k: int = 8
-    ) -> list[str]:
+    def batch_top_k_q64_gpu(self, embeddings: list[np.ndarray] | np.ndarray, k: int = 8) -> list[str]:
         """
         Performs GPU-accelerated batch Top-K (t8q64) encoding.
 
@@ -215,7 +211,7 @@ class GPUEncoder:
                                                                or a 2D NumPy array representing
                                                                a batch of embeddings.
             k (int): The number of top indices to keep for each embedding. Defaults to 8.
-            
+
         Returns:
             List[str]: A list of encoded strings, one for each embedding in the batch.
         """
@@ -255,10 +251,7 @@ class GPUEncoder:
 
         return results
 
-    def batch_z_order_q64_gpu(
-        self,
-        embeddings: list[np.ndarray] | np.ndarray
-    ) -> list[str]:
+    def batch_z_order_q64_gpu(self, embeddings: list[np.ndarray] | np.ndarray) -> list[str]:
         """
         Performs GPU-accelerated batch Z-order (zoq64) encoding.
 
@@ -269,7 +262,7 @@ class GPUEncoder:
             embeddings (Union[List[np.ndarray], np.ndarray]): A list of NumPy arrays
                                                                or a 2D NumPy array representing
                                                                a batch of embeddings.
-            
+
         Returns:
             List[str]: A list of encoded strings, one for each embedding in the batch.
         """
@@ -302,18 +295,16 @@ class GPUEncoder:
                     result |= bit << (j * 2 + bit_pos)
 
             # Pack the 32-bit integer result into 4 bytes.
-            packed: bytes = struct.pack(">I", result) # '>I' for big-endian unsigned int.
+            packed: bytes = struct.pack(">I", result)  # '>I' for big-endian unsigned int.
             # Encode the packed bytes using the CPU-based q64 encoder.
             encoded: str = cpu_q64_encode(packed)
             results.append(encoded)
 
         return results
 
+
 def gpu_encode_batch(
-    embeddings: list[np.ndarray] | np.ndarray,
-    method: str = "shq64",
-    device_id: int = 0,
-    **kwargs: Any
+    embeddings: list[np.ndarray] | np.ndarray, method: str = "shq64", device_id: int = 0, **kwargs: Any
 ) -> list[str]:
     """
     Performs GPU-accelerated batch encoding for a list or array of embeddings.
@@ -330,10 +321,10 @@ def gpu_encode_batch(
                       "eq64" will always fall back to CPU as it typically doesn't benefit from GPU.
         device_id (int): The ID of the CUDA device to use. Defaults to 0.
         **kwargs: Method-specific parameters (e.g., `planes` for shq64, `k` for t8q64).
-        
+
     Returns:
         List[str]: A list of encoded strings, one for each embedding in the batch.
-        
+
     Example:
         >>> import numpy as np
         >>> embeddings = [np.random.randint(0, 256, 768, dtype=np.uint8) for _ in range(1000)]
@@ -373,13 +364,7 @@ class GPUStreamingEncoder:
     batching internally and dispatches to the appropriate GPU encoding methods.
     """
 
-    def __init__(
-        self,
-        batch_size: int = 1000,
-        method: str = "shq64",
-        device_id: int = 0,
-        **kwargs: Any
-    ):
+    def __init__(self, batch_size: int = 1000, method: str = "shq64", device_id: int = 0, **kwargs: Any):
         """
         Initialize the GPU streaming encoder.
 
@@ -412,7 +397,7 @@ class GPUStreamingEncoder:
             embeddings (Iterable[Union[np.ndarray, List[int], bytes]]): An iterable of embeddings
                                                                         to be encoded. Each embedding
                                                                         can be a NumPy array, list of ints, or bytes.
-            
+
         Yields:
             str: Encoded strings, one for each input embedding.
         """
@@ -428,22 +413,20 @@ class GPUStreamingEncoder:
                     encoded_batch: list[str] = self._encode_batch_gpu(batch)
                 else:
                     # Fallback to CPU encoding if GPU is not available.
-                    encoded_batch = [cpu_encode(emb, method=self.method, **self.kwargs)
-                                   for emb in batch]
+                    encoded_batch = [cpu_encode(emb, method=self.method, **self.kwargs) for emb in batch]
 
                 # Yield each encoded string from the processed batch.
                 for encoded in encoded_batch:
                     yield encoded
 
-                batch = [] # Clear the batch for the next set of embeddings.
+                batch = []  # Clear the batch for the next set of embeddings.
 
         # Process any remaining embeddings in the last (possibly incomplete) batch.
         if batch:
             if self.encoder:
                 encoded_batch = self._encode_batch_gpu(batch)
             else:
-                encoded_batch = [cpu_encode(emb, method=self.method, **self.kwargs)
-                               for emb in batch]
+                encoded_batch = [cpu_encode(emb, method=self.method, **self.kwargs) for emb in batch]
 
             for encoded in encoded_batch:
                 yield encoded
@@ -482,10 +465,7 @@ class GPUStreamingEncoder:
 
 
 def benchmark_gpu_vs_cpu(
-    n_embeddings: int = 1000,
-    embedding_dim: int = 768,
-    method: str = "shq64",
-    **kwargs: Any
+    n_embeddings: int = 1000, embedding_dim: int = 768, method: str = "shq64", **kwargs: Any
 ) -> dict[str, Any]:
     """
     Benchmarks the performance of GPU encoding against CPU encoding for a given method.
@@ -500,7 +480,7 @@ def benchmark_gpu_vs_cpu(
         method (str): The encoding method to test (e.g., "shq64", "t8q64", "zoq64").
                       Defaults to "shq64".
         **kwargs: Method-specific parameters to pass to the encoding functions.
-        
+
     Returns:
         Dict[str, Any]: A dictionary containing the benchmark results, including:
                         - `n_embeddings`: Number of embeddings tested.
@@ -518,8 +498,7 @@ def benchmark_gpu_vs_cpu(
 
     # Generate synthetic test embeddings as uint8 bytes.
     embeddings: list[np.ndarray] = [
-        np.random.randint(0, 256, embedding_dim, dtype=np.uint8)
-        for _ in range(n_embeddings)
+        np.random.randint(0, 256, embedding_dim, dtype=np.uint8) for _ in range(n_embeddings)
     ]
 
     results: dict[str, Any] = {"n_embeddings": n_embeddings, "embedding_dim": embedding_dim, "method": method}
@@ -540,12 +519,12 @@ def benchmark_gpu_vs_cpu(
 
             results["gpu_time"] = gpu_time
             results["gpu_throughput"] = n_embeddings / gpu_time
-            results["speedup"] = cpu_time / gpu_time # Calculate speedup factor.
-            results["results_match"] = cpu_results == gpu_results # Check if results are identical.
+            results["speedup"] = cpu_time / gpu_time  # Calculate speedup factor.
+            results["results_match"] = cpu_results == gpu_results  # Check if results are identical.
         except Exception as e:
             # Record any error that occurs during GPU benchmarking.
             results["gpu_error"] = str(e)
     else:
-        results["gpu_available"] = False # Indicate that GPU was not available for benchmarking.
+        results["gpu_available"] = False  # Indicate that GPU was not available for benchmarking.
 
     return results

@@ -75,7 +75,7 @@ default_batch_size = 200
 use_gpu = true
 """
 
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.toml', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".toml", delete=False) as f:
             f.write(toml_content)
             temp_path = f.name
 
@@ -95,16 +95,9 @@ use_gpu = true
 
     def test_load_json_config(self):
         """Test loading JSON configuration."""
-        json_content = {
-            "encoding": {
-                "default_method": "eq64"
-            },
-            "streaming": {
-                "default_batch_size": 300
-            }
-        }
+        json_content = {"encoding": {"default_method": "eq64"}, "streaming": {"default_batch_size": 300}}
 
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
             json.dump(json_content, f)
             temp_path = f.name
 
@@ -120,7 +113,7 @@ use_gpu = true
     def test_auto_detect_format(self):
         """Test auto-detection of config file format."""
         # Test JSON auto-detection
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.conf', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".conf", delete=False) as f:
             json.dump({"encoding": {"default_method": "t8q64"}}, f)
             temp_path = f.name
 
@@ -131,7 +124,7 @@ use_gpu = true
             os.unlink(temp_path)
 
         # Test TOML auto-detection
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.conf', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".conf", delete=False) as f:
             f.write('[encoding]\ndefault_method = "zoq64"\n')
             temp_path = f.name
 
@@ -149,16 +142,9 @@ use_gpu = true
         config.set("encoding.shq64.planes", 128)
 
         # Load config that partially overrides
-        json_content = {
-            "encoding": {
-                "default_method": "shq64",
-                "shq64": {
-                    "planes": 256
-                }
-            }
-        }
+        json_content = {"encoding": {"default_method": "shq64", "shq64": {"planes": 256}}}
 
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
             json.dump(json_content, f)
             temp_path = f.name
 
@@ -182,7 +168,7 @@ use_gpu = true
         config.set("streaming.default_batch_size", 500)
 
         # Save as TOML
-        with tempfile.NamedTemporaryFile(suffix='.toml', delete=False) as f:
+        with tempfile.NamedTemporaryFile(suffix=".toml", delete=False) as f:
             toml_path = f.name
 
         try:
@@ -197,7 +183,7 @@ use_gpu = true
             os.unlink(toml_path)
 
         # Save as JSON
-        with tempfile.NamedTemporaryFile(suffix='.json', delete=False) as f:
+        with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as f:
             json_path = f.name
 
         try:
@@ -281,7 +267,7 @@ class TestConfigurationErrors:
 
     def test_load_invalid_json(self):
         """Test loading invalid JSON configuration."""
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
             f.write('{"invalid": json}')  # Invalid JSON
             temp_path = f.name
 
@@ -293,8 +279,8 @@ class TestConfigurationErrors:
 
     def test_load_invalid_toml(self):
         """Test loading invalid TOML configuration."""
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.toml', delete=False) as f:
-            f.write('[invalid toml')  # Invalid TOML
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".toml", delete=False) as f:
+            f.write("[invalid toml")  # Invalid TOML
             temp_path = f.name
 
         try:
@@ -317,6 +303,7 @@ class TestGlobalConfig:
     def setup_method(self):
         """Reset global config before each test."""
         import uubed.config
+
         uubed.config._global_config = None
 
     def test_get_config_singleton(self):
@@ -329,13 +316,9 @@ class TestGlobalConfig:
 
     def test_load_config_global(self):
         """Test loading config into global instance."""
-        json_content = {
-            "encoding": {
-                "default_method": "global_test"
-            }
-        }
+        json_content = {"encoding": {"default_method": "global_test"}}
 
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
             json.dump(json_content, f)
             temp_path = f.name
 
@@ -363,7 +346,7 @@ class TestGlobalConfig:
     def test_create_default_config(self):
         """Test creating default configuration file."""
         # Test TOML creation
-        with tempfile.NamedTemporaryFile(suffix='.toml', delete=False) as f:
+        with tempfile.NamedTemporaryFile(suffix=".toml", delete=False) as f:
             toml_path = f.name
 
         try:
@@ -380,7 +363,7 @@ class TestGlobalConfig:
             os.unlink(toml_path)
 
         # Test JSON creation
-        with tempfile.NamedTemporaryFile(suffix='.json', delete=False) as f:
+        with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as f:
             json_path = f.name
 
         try:
@@ -423,7 +406,7 @@ class TestConfigDefaultSearch:
                 temp_path / "uubed.toml",
                 temp_path / "uubed.json",
                 temp_path / ".uubed.toml",
-                temp_path / ".uubed.json"
+                temp_path / ".uubed.json",
             ]
 
             # Create first config file with unique content

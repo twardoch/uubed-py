@@ -44,11 +44,7 @@ import numpy as np
 from .q64 import q64_encode
 
 
-def simhash_q64(
-    embedding: bytes,
-    planes: int = 64,
-    seed: int = 42
-) -> str:
+def simhash_q64(embedding: bytes, planes: int = 64, seed: int = 42) -> str:
     """
     Generates a position-safe SimHash code from an embedding vector.
 

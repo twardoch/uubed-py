@@ -94,7 +94,7 @@ class TestEncodeDecode:
         encoded_p32 = encode(data, method="shq64", planes=32)
         encoded_p64 = encode(data, method="shq64", planes=64)
         # planes=32 produces 32 bits (4 bytes = 8 chars), planes=64 produces 64 bits (8 bytes = 16 chars)
-        assert len(encoded_p32) == 8   # 32 planes = 4 bytes = 8 chars
+        assert len(encoded_p32) == 8  # 32 planes = 4 bytes = 8 chars
         assert len(encoded_p64) == 16  # 64 planes = 8 bytes = 16 chars
 
 

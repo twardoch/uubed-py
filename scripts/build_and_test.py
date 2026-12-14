@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # this_file: scripts/build_and_test.py
 """Run the repository test and build gates. Releases use ../publish.sh."""
+
 from pathlib import Path
 import subprocess
 

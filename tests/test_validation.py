@@ -566,6 +566,7 @@ class TestGPUValidation:
         # This test depends on whether CuPy is installed
         try:
             import cupy
+
             # If CuPy is available, skip this test
             pytest.skip("CuPy is available, cannot test unavailable case")
         except ImportError:

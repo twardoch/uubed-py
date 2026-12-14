@@ -8,6 +8,7 @@
 import numpy as np
 from uubed import encode, decode
 
+
 def test_package():
     """Test basic functionality of the installed package."""
     print("Testing uubed package...")
@@ -51,11 +52,13 @@ def test_package():
     print("\nChecking native module...")
     try:
         from uubed import _native
+
         print("  ✓ Native module is available")
     except ImportError:
         print("  ⚠ Native module not available, using pure Python")
 
     print("\n✅ Package testing complete!")
+
 
 if __name__ == "__main__":
     test_package()

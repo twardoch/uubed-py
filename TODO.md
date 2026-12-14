@@ -1,6 +1,7 @@
 ---
 this_file: TODO.md
 ---
+
 # Consolidated workspace
 
 Current architecture and verification are described in README.md and the enclosing

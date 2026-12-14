@@ -13,7 +13,7 @@ from .zoq64 import z_order_q64
 def get_available_encoders() -> list[str]:
     """
     Get a list of available encoding methods.
-    
+
     Returns:
         List of available encoding method names.
     """

@@ -7,13 +7,13 @@ this_file: DEPENDENCIES.md
 - NumPy: signed-vector normalization, quantization and cosine reconstruction.
 - httpx: persistent HTTP connections, deadlines and provider errors (`inference`).
 - llama-cpp-python >=0.3.35: GGUF embedding inference with Metal and explicit pooling.
-- SentenceTransformers >=5.2,<6 and Transformers >=4.57.6,<5: complete vendor
+- SentenceTransformers >=5.2,\<6 and Transformers >=4.57.6,\<5: complete vendor
   pooling/projection pipelines. Transformers 5 breaks pinned Voyage nano code.
 - einops: required by Nomic's custom architecture; CUDA-only MegaBlocks is not
   required for correctness on M4 and was not installed as an Apple optimization.
 - mlx-embeddings 0.0.5 and mlx-vlm 0.3.9: optional verified MiniLM/Granite MLX
   inference; compatible with the Transformers 4 stack. No custom transformer code.
-- sentence-transformers[onnx]: optional ONNX provider. CPU is explicit to avoid
+- sentence-transformers\[onnx\]: optional ONNX provider. CPU is explicit to avoid
   automatically selecting the much slower CoreML partitioning observed here.
 - Hatchling/hatch-vcs: existing version and wheel/sdist build system.
 

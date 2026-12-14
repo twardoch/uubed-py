@@ -32,10 +32,7 @@ import numpy as np
 from .q64 import q64_encode
 
 
-def top_k_q64(
-    embedding: bytes,
-    k: int = 8
-) -> str:
+def top_k_q64(embedding: bytes, k: int = 8) -> str:
     """
     Encodes an embedding vector by selecting and encoding the indices of its top-k highest magnitude values.
 

@@ -8,11 +8,7 @@ import numpy as np
 
 EncodingMethod: TypeAlias = Literal["eq64", "shq64", "t8q64", "zoq64", "auto"]
 
-def encode(
-    embedding: list[int] | np.ndarray | bytes,
-    method: EncodingMethod = "auto",
-    **kwargs
-) -> str:
+def encode(embedding: list[int] | np.ndarray | bytes, method: EncodingMethod = "auto", **kwargs) -> str:
     """
     Encode embedding vector using specified method with comprehensive validation.
 
